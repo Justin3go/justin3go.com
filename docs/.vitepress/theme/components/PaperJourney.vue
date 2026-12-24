@@ -9,8 +9,8 @@ import { PAPER_SKELETON_PATHS } from './paperSkeleton'
 
 type JourneyScene = PaperScene | 'intro'
 const JOURNEY_SCENES: readonly JourneyScene[] = ['intro', ...PAPER_SCENES]
-// The seated chat cutout sits below the center of its tall 600-unit canvas.
-const CHAT_VISUAL_CENTER_Y = 500
+// Matches .paper-journey[data-scene="chat"] .stage-gallery-mat top inset.
+const CHAT_MAT_TOP_RATIO = .25
 
 const props = withDefaults(defineProps<{ motion: boolean; locale?: 'zh' | 'en'; inlineScene?: PaperScene }>(), { locale: 'zh' })
 const layer = ref<HTMLElement>()
@@ -157,15 +157,16 @@ function measure() {
       y = Math.min(restingY, section.getBoundingClientRect().top + parseFloat(getComputedStyle(section).paddingTop))
     }
     if (!mobile && index === shots.length - 1 && closingCardRect) {
-      // Hold the last scene until the letter arrives, then keep their visible
-      // centers together as both leave the viewport in document flow.
-      y = Math.min(y, closingCardRect.top + closingCardRect.height / 2 - size * CHAT_VISUAL_CENTER_Y / 600)
+      // Align PLATE 06's gallery frame top directly with the contact card top
+      // so both framed cards share exact top & bottom edges at the page end.
+      y = closingCardRect.top - stageHeight * CHAT_MAT_TOP_RATIO
     }
     return { x: rect.left + (rect.width - size) / 2, y }
   }
   const position = interpolateStage(point(shot.from), point(shot.to), shot.mix, size)
   const { x } = position
-  let y = mobile ? position.y : Math.min(position.y, root.getBoundingClientRect().bottom - stageHeight - 125)
+  const lockedToClosing = !mobile && shot.from === shots.length - 1 && shot.to === shots.length - 1 && Boolean(closingCardRect)
+  let y = mobile || lockedToClosing ? position.y : Math.min(position.y, root.getBoundingClientRect().bottom - stageHeight - 125)
   if (!mobile && shot.from === 0 && shot.to === 1) {
     const printCenterY = (PAPER_BASELINE - PAPER_PRINT_SIZE / 2) * size / 600
     y = centerFirstFold(y, shot.mix, innerHeight, printCenterY)
