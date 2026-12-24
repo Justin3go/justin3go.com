@@ -22,7 +22,7 @@ let skipHashFrame = 0
 let skipHashAlign = false
 
 const copy = computed(() => en.value ? {
-  hello: 'Hi, I’m Justin3go.', role: 'Independent maker · Beijing, China',
+  hello: 'Hi, I’m Justin3go.', role: 'Independent maker · Chongqing, China',
   headline: ['Little pieces of', 'work & life.'],
   intro: 'Write code. Collect moments.',
   detail: 'Independent projects, photography, and badminton. Turning curiosity into things I make, and ordinary days into moments I keep.',
@@ -39,7 +39,7 @@ const copy = computed(() => en.value ? {
   motto: 'Execution wins. Persistence compounds.',
   photography: 'PHOTOGRAPHY', badminton: 'BADMINTON', top: 'Back to top', social: ['WeChat', 'X / Twitter', 'GitHub', 'Juejin', 'WeChat articles']
 } : {
-  hello: 'Hi，我是 Justin3go。', role: '独立产品创造者 · 中国北京',
+  hello: 'Hi，我是 Justin3go。', role: '独立产品创造者 · 中国重庆',
   headline: ['把想法，', '拼成日常。'],
   intro: '写代码，也收集生活的碎片。',
   detail: '独立开发、摄影、羽毛球。把好奇心做成作品，把普通的一天认真收藏。',
