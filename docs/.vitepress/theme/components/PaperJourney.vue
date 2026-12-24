@@ -204,9 +204,9 @@ function paperCard(x: number, y: number, width: number, height: number, angle: n
   ctx.rotate(angle)
   ctx.fillStyle = paper
   ctx.strokeStyle = line
-  ctx.lineWidth = 1.5
-  path([[0, 3], [width * .2, 0], [width * .44, 3], [width * .7, 0], [width, 2], [width - 2, height * .52], [width, height], [width * .6, height - 2], [width * .25, height + 2], [0, height - 1]], true)
-  ctx.fill(); ctx.stroke()
+  ctx.lineWidth = 1
+  ctx.fillRect(0, 0, width, height)
+  ctx.strokeRect(0, 0, width, height)
   ctx.strokeStyle = accent
   ctx.fillStyle = accent
   if (kind === 'code') {
@@ -237,8 +237,8 @@ function drawSet(scene: JourneyScene, opacity: number, scatter: number, tick: nu
   const ctx = context!
   const drift = props.motion ? Math.sin(tick * .55) * 5 : 0
   if (scene !== 'intro') {
-  paperCard(65 - scatter * 70, 160 + drift - scatter * 35, 123, 91, -.14 - scatter * .35, scene, opacity * .82)
-  paperCard(423 + scatter * 50, 302 - drift + scatter * 30, 104, 82, .15 + scatter * .35, scene, opacity * .68)
+  paperCard(65 - scatter * 70, 160 + drift - scatter * 35, 123, 91, scatter * -.18, scene, opacity * .82)
+  paperCard(423 + scatter * 50, 302 - drift + scatter * 30, 104, 82, scatter * .18, scene, opacity * .68)
   }
   ctx.save()
   ctx.globalAlpha = opacity * .4
