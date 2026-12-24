@@ -5,6 +5,8 @@ import PaperJourney from './PaperJourney.vue'
 import ProfileProjects from './ProfileProjects.vue'
 import ProfileTimeline from './ProfileTimeline.vue'
 import ContactImageDialog from './ContactImageDialog.vue'
+import WireframeCamera from './WireframeCamera.vue'
+import WireframeBadminton from './WireframeBadminton.vue'
 
 const props = withDefaults(defineProps<{ locale?: 'zh' | 'en' }>(), { locale: 'zh' })
 const en = computed(() => props.locale === 'en')
@@ -175,18 +177,7 @@ onUnmounted(() => {
           <span class="frame-corner tl" aria-hidden="true"></span><span class="frame-corner tr" aria-hidden="true"></span><span class="frame-corner bl" aria-hidden="true"></span><span class="frame-corner br" aria-hidden="true"></span>
           <div class="card-plate-meta"><span>PLATE 03 · A</span><span>SONY A7C II</span></div>
           <div class="landscape-print" aria-hidden="true">
-            <svg viewBox="0 0 440 200" preserveAspectRatio="xMidYMid slice" fill="none">
-              <rect class="sky-field" x="0" y="0" width="440" height="200" />
-              <g class="thirds" stroke-width="0.75" opacity="0.35">
-                <path d="M146.7 0V200M293.3 0V200M0 66.7H440M0 133.3H440" />
-              </g>
-              <circle class="sun-core" cx="312" cy="62" r="22" />
-              <circle class="sun-ring" cx="312" cy="62" r="36" />
-              <path class="focus-mark" d="M312 54V70M304 62H320" />
-              <path class="focus-mark" d="M300 50h5v5M324 50h-5v5M300 74h5v-5M324 74h-5v-5" />
-              <path class="horizon-back" d="M0 158L96 118L168 146L246 104L340 150L440 120V200H0Z" />
-              <path class="horizon-front" d="M0 182L112 150L204 176L288 146L380 172L440 160V200H0Z" />
-            </svg>
+            <div class="wire-frame-stage"><WireframeCamera /></div>
             <div class="landscape-exif"><span>35MM · F/1.8 · ISO 100</span><span>EVERYDAY, THROUGH MY LENS.</span></div>
           </div>
           <p class="eyebrow">{{ copy.photography }}</p><h3>{{ copy.photo }}</h3><p class="life-description">{{ copy.photoBody }}</p>
@@ -204,14 +195,9 @@ onUnmounted(() => {
         <div class="gallery-card court-note">
           <span class="frame-corner tl" aria-hidden="true"></span><span class="frame-corner tr" aria-hidden="true"></span><span class="frame-corner bl" aria-hidden="true"></span><span class="frame-corner br" aria-hidden="true"></span>
           <div class="card-plate-meta"><span>PLATE 04 · A</span><span>13.4M × 6.1M</span></div>
-          <svg class="court-sketch" viewBox="0 0 360 156" fill="none" aria-hidden="true">
-            <path d="M36 16h288v124H36zM66 16v124M294 16v124M36 44h288M36 112h288M180 16v124" />
-            <path class="court-net" d="M36 78h288" />
-            <path class="court-flight" d="M62 104 Q 180 6 294 64" />
-            <circle class="court-origin" cx="62" cy="104" r="3.5" />
-            <circle class="court-target" cx="294" cy="64" r="3" />
-            <circle class="court-target-ring" cx="294" cy="64" r="7.5" />
-          </svg>
+          <div class="court-frame" aria-hidden="true">
+            <WireframeBadminton />
+          </div>
           <p>{{ en ? 'Close the laptop. Play the next shot.' : '合上电脑，接好下一拍。' }}</p>
           <span>{{ en ? 'A little focus. A lot of joy.' : '专心一点，也尽兴一点。' }}</span>
         </div>
@@ -327,24 +313,14 @@ onUnmounted(() => {
 .frame-corner.br { bottom: -1px; right: -1px; border-bottom-width: 1.5px; border-right-width: 1.5px; border-bottom-right-radius: 10px; }
 .card-plate-meta { display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; margin-bottom: 18px; border-bottom: 1px solid color-mix(in srgb, var(--vp-c-divider) 65%, transparent); font: 9.5px/1 var(--vp-font-family-mono); letter-spacing: .14em; color: var(--vp-c-text-3); }
 .life-card { display: flex; flex-direction: column; height: calc(var(--scene-size) * .9841); padding: 20px 22px 24px; transform: none; }
-.landscape-print { position: relative; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; margin-bottom: 18px; padding-bottom: 10px; background: var(--vp-c-bg-soft); border: 1px solid color-mix(in srgb, var(--vp-c-divider) 80%, transparent); border-radius: 6px; overflow: hidden; }
-.landscape-print svg { display: block; flex: 1 1 auto; width: 100%; height: 100%; min-height: 0; }
-.landscape-print .sky-field { fill: color-mix(in srgb, var(--home-accent) 5%, var(--vp-c-bg)); }
-.landscape-print .thirds { stroke: color-mix(in srgb, var(--vp-c-text-3) 55%, transparent); }
-.landscape-print .sun-core { fill: color-mix(in srgb, var(--home-accent) 30%, var(--vp-c-bg)); }
-.landscape-print .sun-ring { stroke: color-mix(in srgb, var(--home-accent) 55%, var(--vp-c-divider)); stroke-width: 1; }
-.landscape-print .focus-mark { stroke: color-mix(in srgb, var(--vp-c-text-1) 55%, transparent); stroke-width: 1; }
-.landscape-print .horizon-back { fill: color-mix(in srgb, var(--home-accent) 12%, var(--vp-c-bg)); }
-.landscape-print .horizon-front { fill: color-mix(in srgb, var(--home-accent) 22%, var(--vp-c-bg)); }
-.landscape-exif { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px 0; color: var(--vp-c-text-3); font: 8px var(--vp-font-family-mono); letter-spacing: .08em; }
+.landscape-print { position: relative; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; margin-bottom: 18px; padding-bottom: 10px; background: var(--vp-c-bg); border: 1px solid color-mix(in srgb, var(--vp-c-divider) 85%, transparent); border-radius: 6px; overflow: hidden; }
+.wire-frame-stage { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 6px 8px 0; }
+.landscape-exif { display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px 0; border-top: 1px solid color-mix(in srgb, var(--vp-c-divider) 65%, transparent); color: var(--vp-c-text-3); font: 8.5px var(--vp-font-family-mono); letter-spacing: .08em; }
 .life-card .eyebrow { margin-bottom: 9px; }.life-card h3 { font-size: 25px; line-height: 1.5; font-weight: 550; letter-spacing: -.03em; }.life-description { margin-top: 12px !important; font-size: 14px; line-height: 1.9; color: var(--vp-c-text-2); }
 .margin-note { margin: 28px 0 0 !important; padding-left: 16px; border-left: 2px solid color-mix(in srgb, var(--home-accent) 30%, var(--vp-c-divider)); font-size: 13.5px; line-height: 1.9; color: var(--vp-c-text-2); }
 .play-section .spread-copy { padding-top: 42px; }
 .court-note { margin-top: 36px; padding: 24px 24px 22px; transform: none; clip-path: none; }
-.court-sketch { display: block; width: 100%; max-height: 170px; padding: 14px; margin-bottom: 18px; background: color-mix(in srgb, var(--vp-c-bg-soft) 70%, var(--vp-c-bg)); border: 1px solid color-mix(in srgb, var(--vp-c-divider) 65%, transparent); border-radius: 6px; stroke: var(--home-accent); stroke-width: 1; opacity: .85; }
-.court-net { stroke-width: 1.5; }
-.court-flight { stroke-width: 1.25; stroke-dasharray: 3 4; }
-.court-target { fill: var(--home-accent); }
+.court-frame { display: block; width: 100%; aspect-ratio: 520 / 215; padding: 4px; margin-bottom: 18px; background: var(--vp-c-bg); border: 1px solid color-mix(in srgb, var(--vp-c-divider) 85%, transparent); border-radius: 6px; overflow: hidden; }
 .court-note p { font-size: 16px; margin-top: 0; line-height: 1.6; }.court-note > p + span { font-size: 12px; color: var(--vp-c-text-2); line-height: 2; }
 .future-note { font-size: 12px; line-height: 1.9; color: var(--vp-c-text-2); margin-top: 32px !important; padding-left: 16px; border-left: 2px solid color-mix(in srgb, var(--home-accent) 30%, var(--vp-c-divider)); }
 .contact-section { min-height: 0; padding-bottom: 148px; grid-template-columns: var(--scene-size) calc(var(--scene-size) * .84); justify-content: center; column-gap: 4px; padding-right: calc(var(--scene-size) * .08); }
@@ -380,7 +356,7 @@ onUnmounted(() => {
 @media (max-width: 859px) {
   .profile-home { width: calc(100% - 40px); --scene-size: min(440px, calc(100vw - 40px)); }.home-hero { display: flex; flex-direction: column; align-items: stretch; padding: 34px 0 36px; gap: 0; min-height: 0; }.hero-copy { padding-left: 0; }.identity { margin-bottom: 26px; }.hero-kicker { font-size: 9.5px; gap: 10px; margin-bottom: 17px !important; }.hero-kicker::before { width: 18px; }.hero-copy h1 { font-size: clamp(44px, 10vw, 68px); }.is-english .hero-copy h1 { font-size: clamp(38px, 8.7vw, 58px); }.hero-statement { margin-top: 24px; padding-left: 14px; }.hero-copy .hero-intro { font-size: 16px; }.hero-copy .hero-detail { max-width: 430px; font-size: 13.5px; line-height: 1.8; }.hero-links { margin-top: 26px; gap: 14px; }.hero-art { margin: 28px auto 72px; flex-shrink: 0; }.hero-scroll-cue { position: static; transform: none; align-self: center; margin-top: 8px; font-size: 10px; }
   .section-nav { min-height: 53px; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }.chapter-caption { display: none; }.section-links { gap: 4px; justify-content: space-between; }.section-links a { font-size: 11px; padding: 7px 8px; gap: 5px; }.section-links a::after { left: 8px; right: 8px; }.nav-number { display: none; }.journal-link { font-size: 10px; gap: 5px; }
-  .story-spread { display: flex; flex-direction: column; min-height: 0; gap: 0; }.story-spread > .spread-copy { width: 100%; }.scene-visual { display: block; position: relative; top: auto; order: 1; width: 100%; height: auto; margin-top: 28px; }.scene-visual .scene-anchor { width: min(100%, 440px); height: auto; margin-inline: auto; }.home-section { padding: 66px 0; scroll-margin-top: 132px; }.anchor-alias { scroll-margin-top: 132px; }.profile-home h2 { font-size: 28px; }.section-heading { margin-bottom: 27px; }.section-description { font-size: 14px; margin-top: 18px !important; max-width: 600px; }.profile-home .eyebrow { font-size: 9px; margin-bottom: 15px; }.life-card { height: auto; max-width: 560px; padding: 14px 17px 22px; margin: 0 auto; }.life-card h3 { font-size: 23px; }.landscape-print { flex: none; margin-bottom: 19px; }.landscape-print svg { flex: none; height: auto; }.margin-note { margin-top: 26px !important; }.play-section .spread-copy { padding-top: 0; }.court-note { padding: 24px 22px; margin-top: 30px; }.contact-section { padding-right: 0; padding-bottom: 66px; min-height: 0; }.contact-section .scene-visual { height: auto; }.contact-letter { min-height: 0; height: auto; padding: 26px 22px 24px; }.letter-signature { margin-top: 30px !important; padding-top: 0; }.contact-section h2 { font-size: 28px; }.email-link { font-size: clamp(21px, 6.5vw, 34px); gap: 12px; }.home-footer { font-size: 9px; }.footer-dot { padding: 0 3px; }
+  .story-spread { display: flex; flex-direction: column; min-height: 0; gap: 0; }.story-spread > .spread-copy { width: 100%; }.scene-visual { display: block; position: relative; top: auto; order: 1; width: 100%; height: auto; margin-top: 28px; }.scene-visual .scene-anchor { width: min(100%, 440px); height: auto; margin-inline: auto; }.home-section { padding: 66px 0; scroll-margin-top: 132px; }.anchor-alias { scroll-margin-top: 132px; }.profile-home h2 { font-size: 28px; }.section-heading { margin-bottom: 27px; }.section-description { font-size: 14px; margin-top: 18px !important; max-width: 600px; }.profile-home .eyebrow { font-size: 9px; margin-bottom: 15px; }.life-card { height: auto; max-width: 560px; padding: 14px 17px 22px; margin: 0 auto; }.life-card h3 { font-size: 23px; }.landscape-print { flex: none; margin-bottom: 19px; }.wire-frame-stage { flex: none; aspect-ratio: 560 / 260; }.margin-note { margin-top: 26px !important; }.play-section .spread-copy { padding-top: 0; }.court-note { padding: 24px 22px; margin-top: 30px; }.contact-section { padding-right: 0; padding-bottom: 66px; min-height: 0; }.contact-section .scene-visual { height: auto; }.contact-letter { min-height: 0; height: auto; padding: 26px 22px 24px; }.letter-signature { margin-top: 30px !important; padding-top: 0; }.contact-section h2 { font-size: 28px; }.email-link { font-size: clamp(21px, 6.5vw, 34px); gap: 12px; }.home-footer { font-size: 9px; }.footer-dot { padding: 0 3px; }
 }
 @media (max-width: 380px) { .section-links { gap: 2px; }.section-links a { padding-inline: 6px; }.section-links a::after { left: 6px; right: 6px; }.journal-link { font-size: 9px; white-space: nowrap; }.hero-copy h1 { font-size: 40px; }.is-english .hero-copy h1 { font-size: 34px; }.hero-kicker { font-size: 8.5px; letter-spacing: .06em; }.hero-copy .hero-intro { font-size: 14px; }.primary-link { padding: 10px 18px; font-size: 12.5px; }.text-link { padding: 10px 16px; font-size: 12.5px; }.hero-links { gap: 10px; }.hero-links a { white-space: nowrap; }.contact-letter { padding-inline: 16px; }.email-link { font-size: 21px; } }
 @media (prefers-reduced-motion: reduce) { .profile-home :deep(*), .profile-home :deep(*::before), .profile-home :deep(*::after) { animation: none !important; transition: none !important; } }
