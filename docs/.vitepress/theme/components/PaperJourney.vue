@@ -15,6 +15,7 @@ const CHAT_MAT_TOP_RATIO = .25
 const props = withDefaults(defineProps<{ motion: boolean; locale?: 'zh' | 'en'; inlineScene?: PaperScene }>(), { locale: 'zh' })
 const layer = ref<HTMLElement>()
 const stage = ref<HTMLElement>()
+const mat = ref<HTMLElement>()
 const canvas = ref<HTMLCanvasElement>()
 const caption = ref<HTMLElement>()
 const mounted = ref(false)
@@ -23,14 +24,13 @@ const inHero = ref(true)
 const sceneNumber = computed(() => JOURNEY_SCENES.indexOf(current.value) + 1)
 const plateNumber = computed(() => String(sceneNumber.value).padStart(2, '0'))
 const plateLabels: Record<JourneyScene, string> = {
-  intro: 'INTRO',
+  intro: 'JUSTIN3GO',
   code: 'WORK',
   photo: 'PHOTOGRAPHY',
   badminton: 'BADMINTON',
   walk: 'JOURNEY',
   chat: 'CONTACT',
 }
-const stageOpacity = ref(1)
 const descriptions = computed(() => props.locale === 'en' ? {
   intro: ['Hi, I’m Justin3go.', 'Welcome to my little corner of the world.'],
   code: ['A little idea, made real.', 'One line of code at a time.'],
@@ -83,6 +83,10 @@ let size = 440
 let ink = '#313136'
 let isVisible = true
 const clamp = (value: number, min = 0, max = 1) => Math.max(min, Math.min(max, value))
+const ease = (value: number) => {
+  const t = clamp(value, 0, 1)
+  return t * t * (3 - 2 * t)
+}
 
 async function ensure(scene: JourneyScene) {
   if (!alive || sprites.has(scene) || pending.has(scene) || failed.has(scene)) return
@@ -104,7 +108,6 @@ function measure() {
   if (props.inlineScene && layer.value) {
     dirty = false
     mobile = innerWidth < 860
-    stageOpacity.value = 1
     const rect = layer.value.getBoundingClientRect()
     size = rect.width
     isVisible = mobile && size > 0 && rect.bottom > 64 && rect.top < innerHeight
@@ -139,7 +142,6 @@ function measure() {
     shot = { from: index, to: index, mix: 0 }
   }
   inHero.value = shot.from === 0 && shot.to === 0
-  stageOpacity.value = shot.from !== shot.to ? Math.max(0, 1 - Math.sin(Math.PI * shot.mix)) : 1
   const closingSection = shots[shots.length - 1].section
   const closingCard = closingSection.querySelector<HTMLElement>('.contact-letter')
   const closingCardRect = closingCard?.getBoundingClientRect()
@@ -174,9 +176,40 @@ function measure() {
   stage.value.style.transform = `translate3d(${x}px, ${y}px, 0)`
   stage.value.style.width = `${size}px`
   stage.value.style.height = `${stageHeight}px`
-  caption.value.style.transform = `translate3d(${x}px, ${y + size * (PAPER_BASELINE + 30) / 600}px, 0)`
+
+  // Aperture release & viewfinder focus-lock choreography during scroll transitions:
+  // the frame unlocks and dissolves cleanly before the 3D fold travels across
+  // whitespace, then the four viewfinder corners glide inward and lock onto the next plate.
+  let matFocus = 1
+  let cornerFocus = 1
+  let cornerSpread = 0
+  let metaShift = 0
+  if (shot.from !== shot.to) {
+    if (shot.mix < .5) {
+      const matOut = ease(shot.mix / .14)
+      const cornerOut = ease(shot.mix / .2)
+      matFocus = 1 - matOut
+      cornerFocus = 1 - cornerOut
+      cornerSpread = cornerOut * 11
+      metaShift = -matOut * 6
+    } else {
+      const matIn = ease((shot.mix - .84) / .16)
+      const cornerIn = ease((shot.mix - .76) / .24)
+      matFocus = matIn
+      cornerFocus = cornerIn
+      cornerSpread = (1 - cornerIn) * 12
+      metaShift = (1 - matIn) * 6
+    }
+  }
+  if (mat.value) {
+    mat.value.style.setProperty('--mat-focus', `${matFocus}`)
+    mat.value.style.setProperty('--corner-focus', `${cornerFocus}`)
+    mat.value.style.setProperty('--corner-spread', `${cornerSpread.toFixed(2)}px`)
+    mat.value.style.setProperty('--meta-shift', `${metaShift.toFixed(2)}px`)
+  }
+  caption.value.style.transform = `translate3d(${x}px, ${y + size * (PAPER_BASELINE + 30) / 600 + (1 - matFocus) * 8}px, 0)`
   caption.value.style.width = `${size}px`
-  caption.value.style.opacity = shot.from !== shot.to ? `${1 - Math.sin(Math.PI * shot.mix)}` : '1'
+  caption.value.style.opacity = `${matFocus}`
   isVisible = y + stageHeight + 70 > 64 && y < innerHeight && root.getBoundingClientRect().bottom > 64
   if (mobile) isVisible = isVisible && heroRect.bottom > 64
   layer.value.style.visibility = isVisible ? 'visible' : 'hidden'
@@ -354,7 +387,8 @@ onUnmounted(() => {
 <template>
   <div ref="layer" class="paper-journey" :class="{ 'is-mounted': mounted, 'is-hero': inHero && !inlineScene, 'is-inline': inlineScene }" :data-scene="current" :data-motion="motion ? 'playing' : 'paused'" aria-hidden="true">
     <div ref="stage" class="paper-stage">
-      <div v-if="inlineScene || !inHero" class="stage-gallery-mat" :style="inlineScene ? undefined : { opacity: stageOpacity }">
+      <div ref="mat" class="stage-gallery-mat">
+        <div class="stage-gallery-surface"></div>
         <span class="stage-corner tl"></span><span class="stage-corner tr"></span><span class="stage-corner bl"></span><span class="stage-corner br"></span>
         <div class="stage-meta-top"><span>PLATE {{ plateNumber }}</span><span>{{ plateLabels[current] }}</span></div>
         <span class="stage-watermark source-han-serif">{{ plateNumber }}</span>
@@ -373,17 +407,18 @@ onUnmounted(() => {
 .paper-journey { position: fixed; inset: 0 auto auto 0; width: 0; height: 0; z-index: 21; pointer-events: none; opacity: 0; }
 .paper-journey.is-mounted { opacity: 1; }
 .paper-stage { position: absolute; top: 0; left: 0; will-change: transform; }
-.stage-gallery-mat { position: absolute; inset: 19.5% 8% 4.8% 8%; z-index: 0; border: 1px solid color-mix(in srgb, var(--vp-c-divider) 90%, transparent); border-radius: 0; background: radial-gradient(70% 62% at 50% 44%, color-mix(in srgb, var(--vp-c-brand-1) 7%, var(--vp-c-bg)) 0%, color-mix(in srgb, var(--vp-c-bg-soft) 74%, var(--vp-c-bg)) 68%, var(--vp-c-bg) 100%); pointer-events: none; }
+.stage-gallery-mat { position: absolute; inset: 19.5% 8% 4.8% 8%; z-index: 0; pointer-events: none; --mat-focus: 1; --corner-focus: 1; --corner-spread: 0px; --meta-shift: 0px; }
 .paper-journey[data-scene="chat"]:not(.is-inline) .stage-gallery-mat { top: 25%; }
-.stage-gallery-mat::before { content: ''; position: absolute; inset: 10px; border: 1px solid color-mix(in srgb, var(--vp-c-divider) 50%, transparent); background-image: radial-gradient(color-mix(in srgb, var(--vp-c-brand-1) 16%, transparent) 1px, transparent 1px); background-size: 24px 24px; background-position: center; opacity: .45; pointer-events: none; }
-.stage-corner { position: absolute; width: 10px; height: 10px; border: 0 solid color-mix(in srgb, var(--vp-c-brand-1) 55%, var(--vp-c-divider)); }
-.stage-corner.tl { top: -1px; left: -1px; border-top-width: 1.5px; border-left-width: 1.5px; }
-.stage-corner.tr { top: -1px; right: -1px; border-top-width: 1.5px; border-right-width: 1.5px; }
-.stage-corner.bl { bottom: -1px; left: -1px; border-bottom-width: 1.5px; border-left-width: 1.5px; }
-.stage-corner.br { bottom: -1px; right: -1px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
-.stage-meta-top { position: absolute; top: 20px; left: 22px; right: 22px; display: flex; justify-content: space-between; font: 9.5px/1 var(--vp-font-family-mono); letter-spacing: .14em; color: var(--vp-c-text-3); }
-.stage-watermark { position: absolute; top: 34px; left: 20px; font-size: clamp(84px, 10vw, 136px); line-height: .95; font-weight: 900; color: transparent; -webkit-text-stroke: 1px color-mix(in srgb, var(--vp-c-brand-1) 18%, var(--vp-c-divider)); opacity: .55; pointer-events: none; user-select: none; }
-:global(.dark) .stage-watermark { -webkit-text-stroke-color: color-mix(in srgb, var(--vp-c-brand-1) 28%, var(--vp-c-divider)); opacity: .75; }
+.stage-gallery-surface { position: absolute; inset: 0; border: 1px solid color-mix(in srgb, var(--vp-c-divider) 90%, transparent); border-radius: 0; background: radial-gradient(70% 62% at 50% 44%, color-mix(in srgb, var(--vp-c-brand-1) 7%, var(--vp-c-bg)) 0%, color-mix(in srgb, var(--vp-c-bg-soft) 74%, var(--vp-c-bg)) 68%, var(--vp-c-bg) 100%); opacity: var(--mat-focus); transform: scale(calc(.985 + .015 * var(--mat-focus))); will-change: opacity, transform; }
+.stage-gallery-surface::before { content: ''; position: absolute; inset: 10px; border: 1px solid color-mix(in srgb, var(--vp-c-divider) 50%, transparent); background-image: radial-gradient(color-mix(in srgb, var(--vp-c-brand-1) 16%, transparent) 1px, transparent 1px); background-size: 24px 24px; background-position: center; opacity: .45; pointer-events: none; }
+.stage-corner { position: absolute; width: 10px; height: 10px; border: 0 solid color-mix(in srgb, var(--vp-c-brand-1) 55%, var(--vp-c-divider)); opacity: var(--corner-focus); will-change: opacity, transform; }
+.stage-corner.tl { top: -1px; left: -1px; border-top-width: 1.5px; border-left-width: 1.5px; transform: translate3d(calc(-1 * var(--corner-spread)), calc(-1 * var(--corner-spread)), 0); }
+.stage-corner.tr { top: -1px; right: -1px; border-top-width: 1.5px; border-right-width: 1.5px; transform: translate3d(var(--corner-spread), calc(-1 * var(--corner-spread)), 0); }
+.stage-corner.bl { bottom: -1px; left: -1px; border-bottom-width: 1.5px; border-left-width: 1.5px; transform: translate3d(calc(-1 * var(--corner-spread)), var(--corner-spread), 0); }
+.stage-corner.br { bottom: -1px; right: -1px; border-bottom-width: 1.5px; border-right-width: 1.5px; transform: translate3d(var(--corner-spread), var(--corner-spread), 0); }
+.stage-meta-top { position: absolute; top: 20px; left: 22px; right: 22px; display: flex; justify-content: space-between; font: 9.5px/1 var(--vp-font-family-mono); letter-spacing: .14em; color: var(--vp-c-text-3); opacity: var(--mat-focus); transform: translate3d(0, var(--meta-shift), 0); will-change: opacity, transform; }
+.stage-watermark { position: absolute; top: 34px; left: 20px; font-size: clamp(84px, 10vw, 136px); line-height: .95; font-weight: 900; color: transparent; -webkit-text-stroke: 1px color-mix(in srgb, var(--vp-c-brand-1) 18%, var(--vp-c-divider)); opacity: calc(.55 * var(--mat-focus)); transform: translate3d(0, var(--meta-shift), 0); pointer-events: none; user-select: none; will-change: opacity, transform; }
+:global(.dark) .stage-watermark { -webkit-text-stroke-color: color-mix(in srgb, var(--vp-c-brand-1) 28%, var(--vp-c-divider)); opacity: calc(.75 * var(--mat-focus)); }
 .paper-canvas { position: relative; z-index: 1; width: 100%; height: 100%; display: block; }
 .paper-caption { position: absolute; top: 0; left: 0; text-align: center; color: var(--vp-c-text-2); will-change: transform; }
 .paper-scene-index { display: flex; gap: 9px; align-items: center; justify-content: center; font: 9px var(--vp-font-family-mono); letter-spacing: .08em; color: var(--vp-c-brand-1); }
@@ -395,8 +430,8 @@ onUnmounted(() => {
   .paper-journey.is-inline { display: block; position: relative; inset: auto; width: 100%; height: auto; z-index: auto; }
   .is-inline .paper-stage { position: relative; width: 100%; aspect-ratio: 600 / 780; will-change: auto; }
   .is-inline .paper-caption { position: relative; width: 100%; margin-top: -5%; will-change: auto; }
-  .is-inline .stage-gallery-mat { inset: 14% 5% 6% 5%; }
-  .is-inline .stage-watermark { font-size: clamp(72px, 22vw, 112px); top: 28px; left: 16px; }
-  .is-inline .stage-meta-top { top: 16px; left: 16px; right: 16px; }
+  .paper-journey .stage-gallery-mat { inset: 14% 5% 6% 5%; }
+  .paper-journey .stage-watermark { font-size: clamp(72px, 22vw, 112px); top: 28px; left: 16px; }
+  .paper-journey .stage-meta-top { top: 16px; left: 16px; right: 16px; }
 }
 </style>
