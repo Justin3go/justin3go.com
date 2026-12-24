@@ -79,44 +79,40 @@
 <style scoped>
 .wire-svg {
   --wire-paper: var(--vp-c-bg);
-  --wire-fill: color-mix(in srgb, var(--vp-c-bg-soft) 82%, var(--vp-c-divider) 18%);
-  --wire-ink: var(--vp-c-text-1);
-  --wire-mid: var(--vp-c-text-2);
-  --wire-tick: color-mix(in srgb, var(--vp-c-text-3) 65%, transparent);
+  --wire-fill: color-mix(in srgb, var(--vp-c-bg-soft) 78%, var(--vp-c-divider) 22%);
+  --wire-ink: color-mix(in srgb, var(--vp-c-text-1) 74%, var(--vp-c-bg));
+  --wire-mid: color-mix(in srgb, var(--vp-c-text-2) 78%, var(--vp-c-divider));
+  --wire-tick: color-mix(in srgb, var(--vp-c-text-3) 58%, transparent);
   --wire-rule: var(--vp-c-divider);
   --wire-accent: var(--vp-c-brand-1);
-  --wire-tint: color-mix(in srgb, var(--vp-c-brand-1) 11%, var(--vp-c-bg));
+  --wire-tint: color-mix(in srgb, var(--vp-c-brand-1) 9%, var(--vp-c-bg));
   --wire-gold: #edc645;
   display: block;
   width: 100%;
   height: 100%;
 }
+.wire-svg path, .wire-svg circle, .wire-svg rect { vector-effect: non-scaling-stroke; }
 .wire-paper { fill: var(--wire-paper); }
-.wire-paper-thin { fill: var(--wire-paper); stroke: var(--wire-mid); stroke-width: 1; stroke-linejoin: round; }
+.wire-paper-thin { fill: var(--wire-paper); stroke: var(--wire-mid); stroke-width: .9px; stroke-linejoin: round; }
 .wire-fill { fill: var(--wire-fill); }
-.wire-fill-thin { fill: var(--wire-fill); stroke: var(--wire-mid); stroke-width: 1; stroke-linejoin: round; }
+.wire-fill-thin { fill: var(--wire-fill); stroke: var(--wire-mid); stroke-width: .9px; stroke-linejoin: round; }
 .wire-shadow { fill: color-mix(in srgb, var(--wire-ink) 4%, transparent); stroke: none; }
-.wire-ink { fill: none; stroke: var(--wire-ink); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
-.wire-ink-sub { fill: none; stroke: var(--wire-ink); stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
-.wire-seam { fill: none; stroke: var(--wire-mid); stroke-width: 1; stroke-linecap: round; stroke-linejoin: round; opacity: .78; }
-.wire-tick { fill: none; stroke: var(--wire-tick); stroke-width: .9; stroke-linecap: round; }
-.wire-axis { fill: none; stroke: var(--wire-rule); stroke-width: 1; stroke-dasharray: 4 3; }
-.wire-guide { fill: none; stroke: color-mix(in srgb, var(--wire-mid) 55%, transparent); stroke-width: .95; stroke-dasharray: 3 3; }
-.wire-court-line { fill: none; stroke: color-mix(in srgb, var(--wire-mid) 58%, transparent); stroke-width: .9; }
+.wire-ink { fill: none; stroke: var(--wire-ink); stroke-width: 1.25px; stroke-linecap: round; stroke-linejoin: round; }
+.wire-ink-sub { fill: none; stroke: var(--wire-ink); stroke-width: 1px; stroke-linecap: round; stroke-linejoin: round; }
+.wire-seam { fill: none; stroke: var(--wire-mid); stroke-width: .85px; stroke-linecap: round; stroke-linejoin: round; opacity: .72; }
+.wire-tick { fill: none; stroke: var(--wire-tick); stroke-width: .75px; stroke-linecap: round; }
+.wire-axis { fill: none; stroke: var(--wire-rule); stroke-width: .9px; stroke-dasharray: 4 3; }
+.wire-guide { fill: none; stroke: color-mix(in srgb, var(--wire-mid) 52%, transparent); stroke-width: .85px; stroke-dasharray: 3 3; }
 .wire-tint { fill: var(--wire-tint); stroke: none; }
-.wire-tint-accent { fill: var(--wire-tint); stroke: var(--wire-accent); stroke-width: 1.1; stroke-linejoin: round; }
-.wire-accent-fill { fill: color-mix(in srgb, var(--wire-accent) 18%, var(--wire-paper)); stroke: var(--wire-accent); stroke-width: 1.2; }
-.wire-accent-ring { fill: none; stroke: var(--wire-accent); stroke-width: 1.25; }
-.wire-accent-outline { fill: none; stroke: var(--wire-accent); stroke-width: 1.75; stroke-linejoin: round; }
-.wire-accent-thin { fill: none; stroke: var(--wire-accent); stroke-width: 1.1; stroke-linecap: round; opacity: .8; }
-.wire-accent-solid { fill: var(--wire-accent); stroke: none; }
-.wire-ray { fill: none; stroke: var(--wire-accent); stroke-width: 1.3; stroke-dasharray: 5 3; stroke-linecap: round; opacity: .82; }
-.wire-ray-dot { fill: var(--wire-paper); stroke: var(--wire-accent); stroke-width: 1.4; }
-.wire-arc-halo { fill: none; stroke: var(--wire-paper); stroke-width: 4.4; stroke-linecap: round; }
-.wire-arc { fill: none; stroke: var(--wire-accent); stroke-width: 2.1; stroke-linecap: round; }
-.wire-net-fill { fill: color-mix(in srgb, var(--wire-paper) 84%, transparent); stroke: none; }
-.wire-leader { fill: none; stroke: var(--wire-mid); stroke-width: .95; opacity: .7; }
-.wire-leader-accent { fill: none; stroke: var(--wire-accent); stroke-width: 1; opacity: .85; }
+.wire-tint-accent { fill: var(--wire-tint); stroke: color-mix(in srgb, var(--wire-accent) 72%, var(--wire-rule)); stroke-width: .9px; stroke-linejoin: round; }
+.wire-accent-fill { fill: color-mix(in srgb, var(--wire-accent) 14%, var(--wire-paper)); stroke: var(--wire-accent); stroke-width: 1px; }
+.wire-accent-ring { fill: none; stroke: var(--wire-accent); stroke-width: 1px; }
+.wire-accent-outline { fill: none; stroke: var(--wire-accent); stroke-width: 1.25px; stroke-linejoin: round; }
+.wire-accent-thin { fill: none; stroke: var(--wire-accent); stroke-width: .9px; stroke-linecap: round; opacity: .75; }
+.wire-ray { fill: none; stroke: var(--wire-accent); stroke-width: 1px; stroke-dasharray: 4 3; stroke-linecap: round; opacity: .76; }
+.wire-ray-dot { fill: var(--wire-paper); stroke: var(--wire-accent); stroke-width: 1px; }
+.wire-leader { fill: none; stroke: var(--wire-mid); stroke-width: .85px; opacity: .68; }
+.wire-leader-accent { fill: none; stroke: var(--wire-accent); stroke-width: .9px; opacity: .78; }
 .wire-dot-ink { fill: var(--wire-ink); }
 .wire-dot-accent { fill: var(--wire-accent); }
 .wire-gold { fill: var(--wire-gold); }
