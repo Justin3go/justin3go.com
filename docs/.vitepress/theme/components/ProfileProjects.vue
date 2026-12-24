@@ -11,7 +11,7 @@
 			>
 				<span class="card-corner tl" aria-hidden="true"></span><span class="card-corner tr" aria-hidden="true"></span><span class="card-corner bl" aria-hidden="true"></span><span class="card-corner br" aria-hidden="true"></span>
 				<div class="profile-project-media">
-					<img :src="withBase(project.image)" :alt="`${project.name} ${previewLabel}`" width="1200" height="675" loading="lazy" />
+					<img :src="project.image" :alt="`${project.name} ${previewLabel}`" width="1200" height="675" loading="lazy" />
 				</div>
 				<div class="profile-project-copy">
 					<div class="profile-project-caption" aria-hidden="true"><span class="profile-project-number">{{ String(index + 1).padStart(2, "0") }}</span><span class="profile-project-domain">{{ project.domain }}</span></div>
@@ -42,7 +42,6 @@
 
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from "vue";
-import { withBase } from "vitepress";
 
 const props = withDefaults(defineProps<{ locale?: "zh" | "en"; motion?: boolean }>(), {
 	locale: "zh",
@@ -50,14 +49,14 @@ const props = withDefaults(defineProps<{ locale?: "zh" | "en"; motion?: boolean 
 });
 
 const baseProjects = [
-	{ name: "Pencil0", domain: "pencil0.com", url: "https://pencil0.com", image: "/projects/pencil0.jpg" },
-	{ name: "Turbo0", domain: "turbo0.com", url: "https://turbo0.com", image: "/projects/turbo0-og.jpg" },
-	{ name: "Blob0", domain: "blob0.com", url: "https://blob0.com", image: "/projects/blob0.jpg" },
-	{ name: "HUNT0", domain: "hunt0.com", url: "https://hunt0.com", image: "/projects/hunt0-home.jpg" },
-	{ name: "Hire on X", domain: "hireonx.com", url: "https://hireonx.com", image: "/projects/hireonx.jpg" },
-	{ name: "Model on X", domain: "modelonx.com", url: "https://modelonx.com", image: "/projects/modelonx.jpg" },
-	{ name: "Mux0", domain: "mux0.com", url: "https://mux0.com", image: "/projects/mux0.jpg" },
-	{ name: "Input0", domain: "input0.com", url: "https://input0.com", image: "/projects/input0.jpg" },
+	{ name: "Pencil0", domain: "pencil0.com", url: "https://pencil0.com", image: "https://oss.justin3go.com/projects/pencil0.webp" },
+	{ name: "Turbo0", domain: "turbo0.com", url: "https://turbo0.com", image: "https://oss.justin3go.com/projects/turbo0-og.webp" },
+	{ name: "Blob0", domain: "blob0.com", url: "https://blob0.com", image: "https://oss.justin3go.com/projects/blob0.webp" },
+	{ name: "HUNT0", domain: "hunt0.com", url: "https://hunt0.com", image: "https://oss.justin3go.com/projects/hunt0-home.webp" },
+	{ name: "Hire on X", domain: "hireonx.com", url: "https://hireonx.com", image: "https://oss.justin3go.com/projects/hireonx.webp" },
+	{ name: "Model on X", domain: "modelonx.com", url: "https://modelonx.com", image: "https://oss.justin3go.com/projects/modelonx.webp" },
+	{ name: "Mux0", domain: "mux0.com", url: "https://mux0.com", image: "https://oss.justin3go.com/projects/mux0.webp" },
+	{ name: "Input0", domain: "input0.com", url: "https://input0.com", image: "https://oss.justin3go.com/projects/input0.webp" },
 ];
 
 const zhDescriptions = [
