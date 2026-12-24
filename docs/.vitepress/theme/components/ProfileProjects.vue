@@ -54,7 +54,7 @@ const baseProjects = [
 	{ name: "Blob0", domain: "blob0.com", url: "https://blob0.com", image: "https://oss.justin3go.com/projects/blob0.webp" },
 	{ name: "HUNT0", domain: "hunt0.com", url: "https://hunt0.com", image: "https://oss.justin3go.com/projects/hunt0-home.webp" },
 	{ name: "Hire on X", domain: "hireonx.com", url: "https://hireonx.com", image: "https://oss.justin3go.com/projects/hireonx.webp" },
-	{ name: "Model on X", domain: "modelonx.com", url: "https://modelonx.com", image: "https://oss.justin3go.com/projects/modelonx.webp" },
+	{ name: "Model on X", domain: "modelonx.com", url: "https://modelonx.com", image: "https://oss.justin3go.com/projects/modelonx-home.webp" },
 	{ name: "Mux0", domain: "mux0.com", url: "https://mux0.com", image: "https://oss.justin3go.com/projects/mux0.webp" },
 	{ name: "Input0", domain: "input0.com", url: "https://input0.com", image: "https://oss.justin3go.com/projects/input0.webp" },
 ];
