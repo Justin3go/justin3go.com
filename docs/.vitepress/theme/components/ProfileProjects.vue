@@ -51,7 +51,7 @@ const props = withDefaults(defineProps<{ locale?: "zh" | "en"; motion?: boolean 
 
 const baseProjects = [
 	{ name: "Pencil0", domain: "pencil0.com", url: "https://pencil0.com", image: "/projects/pencil0.jpg" },
-	{ name: "Turbo0", domain: "turbo0.com", url: "https://turbo0.com", image: "/projects/turbo0-home.jpg" },
+	{ name: "Turbo0", domain: "turbo0.com", url: "https://turbo0.com", image: "/projects/turbo0-og.jpg" },
 	{ name: "Blob0", domain: "blob0.com", url: "https://blob0.com", image: "/projects/blob0.jpg" },
 	{ name: "HUNT0", domain: "hunt0.com", url: "https://hunt0.com", image: "/projects/hunt0-home.jpg" },
 	{ name: "Hire on X", domain: "hireonx.com", url: "https://hireonx.com", image: "/projects/hireonx.jpg" },
