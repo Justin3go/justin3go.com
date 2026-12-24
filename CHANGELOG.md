@@ -1,5 +1,61 @@
 # Changelog
 
+## [2.5.0](https://github.com/Justin3go/justin3go.com/compare/v2.4.0...v2.5.0) (2026-12-24)
+
+
+### Features
+
+* **home:** add animated paper silhouette loading placeholders ([9fc2e5a](https://github.com/Justin3go/justin3go.com/commit/9fc2e5ab4e59f5fd85c38b0527202bdb90ee0b11))
+* **home:** add HD badminton motion and position hero art ([5472a30](https://github.com/Justin3go/justin3go.com/commit/5472a303f86c61acf36d28357a9cba98973983eb))
+* **home:** add paper crumple transitions and align scenes ([bfc1f75](https://github.com/Justin3go/justin3go.com/commit/bfc1f75f4f7e605d97a3ecd8aaedb323471c2234))
+* **home:** apply double-mat inset button style across homepage ([b853dff](https://github.com/Justin3go/justin3go.com/commit/b853dff91a87dad9b64f4b7159ab0981c255b377))
+* **home:** redesign hero and section nav in gallery style ([18ba26a](https://github.com/Justin3go/justin3go.com/commit/18ba26aa00fd5e026de6d5e5cd3c727019531210))
+* **home:** remove remaining hand-drawn cards and button shadows ([edf9949](https://github.com/Justin3go/justin3go.com/commit/edf9949ac33b2b51c1c412fbcc767d46facd2bc2))
+* **home:** replace photography and badminton SVGs with bot-clip axonometric wireframes ([a097971](https://github.com/Justin3go/justin3go.com/commit/a0979713cda9e5892930dbf7f0e7196fc17fe97c))
+* **home:** soften cards and gallery plates with 10px curved viewfinder corners ([94b81cc](https://github.com/Justin3go/justin3go.com/commit/94b81cc1dbc32e2aeab27b7650423ffed3893509))
+* **home:** unify gallery frame and add viewfinder focus-lock scroll transition ([edb924a](https://github.com/Justin3go/justin3go.com/commit/edb924a438634d7c1646ff772f9c1bde3e93c7a5))
+* **home:** unify gallery frames and viewfinder hover interactions ([0cfbe59](https://github.com/Justin3go/justin3go.com/commit/0cfbe591863b5e365b8e31e108d46ec6ee67a87f))
+* **home:** update featured projects with Pencil0, Blob0, Hire on X, and Model on X ([ef99446](https://github.com/Justin3go/justin3go.com/commit/ef99446eaa5d1014d19e897943aa4d439a07fa74))
+
+
+### Bug Fixes
+
+* **home:** align button border radius with VitePress and blog pill style ([a891681](https://github.com/Justin3go/justin3go.com/commit/a891681a028fe0e095577d9aaf1bf0140ef65754))
+* **home:** align closing character with contact card on scroll ([d1be240](https://github.com/Justin3go/justin3go.com/commit/d1be2402371d31f51acba851c40c7c15672c4051))
+* **home:** center hero scroll cue at bottom of viewport ([1135adc](https://github.com/Justin3go/justin3go.com/commit/1135adc5218cef53bba7e8a249474b96d9f4c673))
+* **home:** expand hero to full viewport height below navbar ([de14358](https://github.com/Justin3go/justin3go.com/commit/de1435831ceee03a5bb8b53b6baaf82490a5af06))
+* **home:** match heights and vertical alignment for about and contact plates ([43083a1](https://github.com/Justin3go/justin3go.com/commit/43083a1c5f677a3d5de6ce0ace50603c24561f22))
+* **home:** match loading silhouettes to actual sprite frames and motion ([bc56af9](https://github.com/Justin3go/justin3go.com/commit/bc56af95e11db125eaab3d29a851d4caed08e078))
+* **home:** prevent contact QR dialog from jumping page to top ([9e7d216](https://github.com/Justin3go/justin3go.com/commit/9e7d216e861a63d5078ac19425584a64f2f91aef))
+* **home:** refine loading silhouettes and intro scroll motion ([29a94b8](https://github.com/Justin3go/justin3go.com/commit/29a94b8fb7a54775958591ed40333e014da5c9be))
+* **home:** remove stacked hero rules and align closing contact cards ([a8da9b7](https://github.com/Justin3go/justin3go.com/commit/a8da9b7f7ec8b366b3196a6f65dcbb7f298b11ef))
+* **home:** resolve architecture review findings on dark CSS, plate alignment, motion lifecycle, and TS checks ([c98d205](https://github.com/Justin3go/justin3go.com/commit/c98d2050689bee8b98d135668586f8287c6bb3f4))
+* remove homepage illustration avatar fallbacks ([1a6bae3](https://github.com/Justin3go/justin3go.com/commit/1a6bae3a6093620d4269817457d00a6d45b05fcd))
+
+
+### Docs
+
+* add Sherotree friend link ([0d97565](https://github.com/Justin3go/justin3go.com/commit/0d9756571a94774aebdef2003b71e69b55c13a22))
+* **home:** update location to Chongqing, China ([bee0078](https://github.com/Justin3go/justin3go.com/commit/bee007828eaa0786b8c128c2a43af515c8e37a9b))
+
+
+### Styling
+
+* **home:** refine wireframe SVG stroke weights to match gallery borders ([c68112d](https://github.com/Justin3go/justin3go.com/commit/c68112d3e8cfcba9a7287a02427ed79ba7038ac2))
+* **home:** refresh Model on X project cover screenshot ([eae76bb](https://github.com/Justin3go/justin3go.com/commit/eae76bb272b2398bdade71a099dfd3676d3ffa23))
+* **home:** use Turbo0 OG image as project cover ([2896033](https://github.com/Justin3go/justin3go.com/commit/2896033a17065fa4525dc41e0855ad5ca19f4f34))
+
+
+### Code Refactoring
+
+* **home:** remove sticky section nav and recalibrate scroll offsets ([477d131](https://github.com/Justin3go/justin3go.com/commit/477d13106f30f60d5e23d2fee1148a7065b22bd0))
+
+
+### Performance Improvements
+
+* **home:** serve badminton motion from a compressed R2 sprite sheet ([2c900f5](https://github.com/Justin3go/justin3go.com/commit/2c900f56484cd98bcf8ac02597d3f10704398eb7))
+* **home:** serve Zipic-compressed WebP project covers from Cloudflare R2 ([b5687fd](https://github.com/Justin3go/justin3go.com/commit/b5687fda0c2760ae6af8e343c889743bafbbfb5f))
+
 ## [2.4.0](https://github.com/Justin3go/justin3go.com/compare/v2.3.3...v2.4.0) (2026-09-05)
 
 
