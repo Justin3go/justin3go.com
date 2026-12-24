@@ -58,16 +58,16 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-.contact-image-trigger { display: inline-flex; align-items: center; gap: 5px; padding: 7px 15px; border: 1px solid var(--vp-c-divider); border-radius: 999px; background: transparent; color: inherit; font: inherit; cursor: pointer; transition: color .2s ease, border-color .2s ease, background-color .2s ease; }
-.contact-image-trigger:hover { color: var(--vp-c-brand-1); border-color: color-mix(in srgb, var(--vp-c-brand-1) 55%, var(--vp-c-divider)); background: color-mix(in srgb, var(--vp-c-brand-1) 4%, var(--vp-c-bg)); }
+.contact-image-trigger { display: inline-flex; align-items: center; gap: 5px; padding: 7px 14px; border: 1px solid var(--vp-c-divider); border-radius: 7px; background: var(--vp-c-bg); color: inherit; font: inherit; cursor: pointer; box-shadow: inset 0 0 0 2px var(--vp-c-bg), inset 0 0 0 3px color-mix(in srgb, var(--vp-c-divider) 42%, transparent); transition: color .2s ease, border-color .2s ease, box-shadow .2s ease; }
+.contact-image-trigger:hover { color: var(--vp-c-brand-1); border-color: color-mix(in srgb, var(--vp-c-brand-1) 55%, var(--vp-c-divider)); box-shadow: inset 0 0 0 2px var(--vp-c-bg), inset 0 0 0 3px color-mix(in srgb, var(--vp-c-brand-1) 28%, transparent); }
 .contact-image-trigger span { opacity: .65; }
 .contact-image-trigger:focus-visible, .contact-image-dialog button:focus-visible { outline: 2px solid var(--vp-c-brand-1); outline-offset: 4px; }
 .contact-image-dialog { position: relative; width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 40px); margin: auto; padding: 22px; overflow: auto; color: var(--vp-c-text-1); background: var(--vp-c-bg); border: 1px solid var(--vp-c-divider); border-radius: 12px; box-shadow: none; }
 .contact-image-dialog::backdrop { background: rgb(0 0 0 / .55); }
 .contact-image-dialog header { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--vp-c-divider); }
 .contact-image-dialog h2 { margin: 0; font-size: 20px; font-weight: 600; }
-.close-image { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid transparent; border-radius: 8px; background: transparent; font-size: 20px; color: var(--vp-c-text-2); cursor: pointer; transition: color .2s ease, border-color .2s ease; }
-.close-image:hover { color: var(--vp-c-brand-1); border-color: var(--vp-c-brand-1); background: transparent; }
+.close-image { display: grid; place-items: center; width: 32px; height: 32px; border: 1px solid transparent; border-radius: 7px; background: var(--vp-c-bg); font-size: 20px; color: var(--vp-c-text-2); cursor: pointer; transition: color .2s ease, border-color .2s ease, box-shadow .2s ease; }
+.close-image:hover { color: var(--vp-c-brand-1); border-color: color-mix(in srgb, var(--vp-c-brand-1) 55%, var(--vp-c-divider)); box-shadow: inset 0 0 0 2px var(--vp-c-bg), inset 0 0 0 3px color-mix(in srgb, var(--vp-c-brand-1) 26%, transparent); }
 .contact-image-body { min-height: 180px; display: grid; place-items: center; }
 .contact-image-body img { display: block; max-width: 100%; max-height: calc(100dvh - 220px); height: auto; object-fit: contain; }
 .contact-image-body p, .scan-hint { font-size: 13px; line-height: 1.7; color: var(--vp-c-text-2); }
