@@ -8,11 +8,13 @@
 		"strict": true,
 		"skipLibCheck": true,
 		"noUnusedLocals": true,
+		"noEmit": true,
+		"allowImportingTsExtensions": true,
 		"resolveJsonModule": true,
 		"verbatimModuleSyntax": true,
 		"lib": ["esnext", "dom", "dom.iterable"]
 	},
-	"exclude": ["**/node_modules/**", "**/dist/**", "template"],
+	"exclude": ["**/node_modules/**", "**/dist/**", "template", "theme/components/paperCrumple.worker.ts"],
 	// other settings...
 	"ts-node": {
 		"esm": true,

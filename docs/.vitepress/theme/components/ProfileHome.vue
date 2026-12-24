@@ -12,10 +12,14 @@ const props = withDefaults(defineProps<{ locale?: 'zh' | 'en' }>(), { locale: 'z
 const en = computed(() => props.locale === 'en')
 const page = ref<HTMLElement>()
 const reduced = ref(false)
+const isMobile = ref(false)
 const motion = computed(() => !reduced.value)
 let media: MediaQueryList | undefined
+let mobileMedia: MediaQueryList | undefined
 let revealObserver: IntersectionObserver | undefined
 let hashFrame = 0
+let skipHashFrame = 0
+let skipHashAlign = false
 
 const copy = computed(() => en.value ? {
   hello: 'Hi, I’m Justin3go.', role: 'Independent maker · Beijing, China',
@@ -62,11 +66,17 @@ function jumpTo(event: MouseEvent, id: string) {
   target.scrollIntoView({ behavior: motion.value ? 'smooth' : 'instant', block: 'start' })
   history.replaceState(history.state, '', `#${id}`)
 }
+function hasSavedScroll() {
+  const state = history.state as { scrollPosition?: number | { top?: number } } | null
+  if (!state || typeof state !== 'object') return false
+  if (typeof state.scrollPosition === 'number') return state.scrollPosition > 0
+  return Boolean(state.scrollPosition && typeof state.scrollPosition.top === 'number' && state.scrollPosition.top > 0)
+}
 function alignHash() {
   cancelAnimationFrame(hashFrame)
   // VitePress uses its blog offset in a capture-phase handler and schedules
   // hash scrolling for the next frame. Re-align with this page's chapter
-  // scroll offset after that initial pass, including direct links and history navigation.
+  // scroll offset after that initial pass on direct deep links.
   hashFrame = requestAnimationFrame(() => {
     hashFrame = requestAnimationFrame(() => {
       let id = ''
@@ -76,14 +86,33 @@ function alignHash() {
     })
   })
 }
+function onHashChange() {
+  if (!skipHashAlign) alignHash()
+}
+function onPopState() {
+  if (hasSavedScroll()) {
+    cancelAnimationFrame(hashFrame)
+    cancelAnimationFrame(skipHashFrame)
+    skipHashAlign = true
+    skipHashFrame = requestAnimationFrame(() => {
+      skipHashFrame = requestAnimationFrame(() => { skipHashAlign = false })
+    })
+    return
+  }
+  alignHash()
+}
 function mediaChanged() { reduced.value = media?.matches ?? false }
+function mobileChanged() { isMobile.value = mobileMedia?.matches ?? false }
 onMounted(() => {
   media = matchMedia('(prefers-reduced-motion: reduce)')
   mediaChanged()
   media.addEventListener('change', mediaChanged)
-  addEventListener('hashchange', alignHash)
-  addEventListener('popstate', alignHash)
-  alignHash()
+  mobileMedia = matchMedia('(max-width: 859px)')
+  mobileChanged()
+  mobileMedia.addEventListener('change', mobileChanged)
+  addEventListener('hashchange', onHashChange)
+  addEventListener('popstate', onPopState)
+  if (!hasSavedScroll()) alignHash()
   // Content is visible in SSR and without JS. Motion adds only a small entrance.
   revealObserver = new IntersectionObserver(entries => {
     for (const entry of entries) {
@@ -96,9 +125,11 @@ onMounted(() => {
 })
 onUnmounted(() => {
   cancelAnimationFrame(hashFrame)
-  removeEventListener('hashchange', alignHash)
-  removeEventListener('popstate', alignHash)
+  cancelAnimationFrame(skipHashFrame)
+  removeEventListener('hashchange', onHashChange)
+  removeEventListener('popstate', onPopState)
   media?.removeEventListener('change', mediaChanged)
+  mobileMedia?.removeEventListener('change', mobileChanged)
   revealObserver?.disconnect()
 })
 </script>
@@ -133,7 +164,7 @@ onUnmounted(() => {
     </section>
 
     <section id="projects" class="home-section story-spread art-left projects-section" data-paper-section="code" aria-labelledby="projects-title">
-      <div class="scene-visual" aria-hidden="true"><div class="scene-anchor" data-paper-anchor><PaperJourney inline-scene="code" :motion="motion" :locale="locale" /></div></div>
+      <div class="scene-visual" aria-hidden="true"><div class="scene-anchor" data-paper-anchor><PaperJourney v-if="isMobile" inline-scene="code" :motion="motion" :locale="locale" /></div></div>
       <div class="spread-copy">
         <header class="section-heading" data-reveal><p class="eyebrow">01 / SELECTED WORK</p><h2 id="projects-title">{{ copy.workTitle }}</h2><p class="section-description">{{ copy.workIntro }}</p></header>
         <ProfileProjects :locale="locale" :motion="motion" />
@@ -142,10 +173,10 @@ onUnmounted(() => {
 
     <section id="about" class="home-section story-spread art-right about-section" data-paper-section="photo" aria-labelledby="about-title">
       <span id="生活之外" class="anchor-alias"></span><span id="beyond-work" class="anchor-alias"></span>
-      <div class="scene-visual" aria-hidden="true"><div class="scene-anchor" data-paper-anchor><PaperJourney inline-scene="photo" :motion="motion" :locale="locale" /></div></div>
+      <div class="scene-visual" aria-hidden="true"><div class="scene-anchor" data-paper-anchor><PaperJourney v-if="isMobile" inline-scene="photo" :motion="motion" :locale="locale" /></div></div>
       <div class="spread-copy">
         <header class="section-heading" data-reveal><p class="eyebrow">02 / OFF THE SCREEN</p><h2 id="about-title">{{ copy.aboutTitle }}</h2><p class="section-description">{{ copy.about }}</p></header>
-        <article class="gallery-card life-card camera-card" data-reveal>
+        <article class="gallery-card life-card camera-card">
           <span class="frame-corner tl" aria-hidden="true"></span><span class="frame-corner tr" aria-hidden="true"></span><span class="frame-corner bl" aria-hidden="true"></span><span class="frame-corner br" aria-hidden="true"></span>
           <div class="card-plate-meta"><span>PLATE 03 · A</span><span>SONY A7C II</span></div>
           <div class="landscape-print" aria-hidden="true">
@@ -159,7 +190,7 @@ onUnmounted(() => {
     </section>
 
     <section id="play" class="home-section story-spread art-left play-section" data-paper-section="badminton" aria-labelledby="play-title">
-      <div class="scene-visual" aria-hidden="true"><div class="scene-anchor" data-paper-anchor><PaperJourney inline-scene="badminton" :motion="motion" :locale="locale" /></div></div>
+      <div class="scene-visual" aria-hidden="true"><div class="scene-anchor" data-paper-anchor><PaperJourney v-if="isMobile" inline-scene="badminton" :motion="motion" :locale="locale" /></div></div>
       <div class="spread-copy badminton-card">
         <p class="eyebrow">02 / A DIFFERENT RHYTHM</p>
         <h2 id="play-title">{{ copy.sport }}</h2>
@@ -178,7 +209,7 @@ onUnmounted(() => {
 
     <section id="journey" class="home-section story-spread art-right journey-section" data-paper-section="walk" aria-labelledby="journey-title">
       <span id="经历" class="anchor-alias"></span><span id="experience" class="anchor-alias"></span>
-      <div class="scene-visual" aria-hidden="true"><div class="scene-anchor" data-paper-anchor><PaperJourney inline-scene="walk" :motion="motion" :locale="locale" /></div></div>
+      <div class="scene-visual" aria-hidden="true"><div class="scene-anchor" data-paper-anchor><PaperJourney v-if="isMobile" inline-scene="walk" :motion="motion" :locale="locale" /></div></div>
       <div class="spread-copy">
         <header class="section-heading" data-reveal><p class="eyebrow">03 / THE JOURNEY</p><h2 id="journey-title">{{ copy.journeyTitle }}</h2><p class="section-description">{{ copy.journeyIntro }}</p></header>
         <ProfileTimeline :locale="locale" /><p class="future-note">{{ copy.future }}</p>
@@ -187,7 +218,7 @@ onUnmounted(() => {
 
     <section id="contact" class="home-section story-spread art-left contact-section" data-paper-section="chat" aria-labelledby="contact-title">
       <span id="联系我" class="anchor-alias"></span><span id="contact-me" class="anchor-alias"></span>
-      <div class="scene-visual" aria-hidden="true"><div class="scene-anchor" data-paper-anchor><PaperJourney inline-scene="chat" :motion="motion" :locale="locale" /></div></div>
+      <div class="scene-visual" aria-hidden="true"><div class="scene-anchor" data-paper-anchor><PaperJourney v-if="isMobile" inline-scene="chat" :motion="motion" :locale="locale" /></div></div>
       <div class="spread-copy gallery-card contact-letter">
         <span class="frame-corner tl" aria-hidden="true"></span><span class="frame-corner tr" aria-hidden="true"></span><span class="frame-corner bl" aria-hidden="true"></span><span class="frame-corner br" aria-hidden="true"></span>
         <div class="card-plate-meta"><span>PLATE 06 · A</span><span>CORRESPONDENCE</span></div>
@@ -239,7 +270,7 @@ onUnmounted(() => {
 .hero-links a { display: inline-flex; align-items: center; white-space: nowrap; }
 .primary-link { gap: 10px; padding: 11px 22px; border: 1px solid var(--home-accent); border-radius: 8px; background: var(--home-accent); color: var(--vp-c-bg) !important; font-size: 13.5px; font-weight: 550; letter-spacing: .01em; box-shadow: inset 0 0 0 2px var(--home-accent), inset 0 0 0 3px color-mix(in srgb, var(--vp-c-bg) 28%, transparent); transition: background-color .2s ease, border-color .2s ease, box-shadow .2s ease; }
 .primary-link:hover { background: color-mix(in srgb, var(--home-accent) 86%, var(--vp-c-text-1)); border-color: color-mix(in srgb, var(--home-accent) 86%, var(--vp-c-text-1)); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--home-accent) 86%, var(--vp-c-text-1)), inset 0 0 0 3px color-mix(in srgb, var(--vp-c-bg) 52%, transparent); }
-:global(.dark) .primary-link:hover { background: var(--vp-c-brand-2); border-color: var(--vp-c-brand-2); box-shadow: inset 0 0 0 2px var(--vp-c-brand-2), inset 0 0 0 3px color-mix(in srgb, var(--vp-c-bg) 45%, transparent); }
+.dark .primary-link:hover { background: var(--vp-c-brand-2); border-color: var(--vp-c-brand-2); box-shadow: inset 0 0 0 2px var(--vp-c-brand-2), inset 0 0 0 3px color-mix(in srgb, var(--vp-c-bg) 45%, transparent); }
 .primary-link .btn-arrow { transition: transform .22s cubic-bezier(.22,1,.36,1); }
 .primary-link:hover .btn-arrow { transform: translate(2px, 2px); }
 .text-link { gap: 8px; padding: 11px 20px; border: 1px solid var(--vp-c-divider); border-radius: 8px; background: var(--vp-c-bg); color: var(--vp-c-text-1); font-size: 13.5px; font-weight: 500; letter-spacing: .01em; box-shadow: inset 0 0 0 2px var(--vp-c-bg), inset 0 0 0 3px color-mix(in srgb, var(--vp-c-divider) 45%, transparent); transition: color .2s ease, border-color .2s ease, box-shadow .2s ease; }
@@ -271,7 +302,7 @@ onUnmounted(() => {
 .frame-corner.bl { bottom: -1px; left: -1px; border-bottom-width: 1.5px; border-left-width: 1.5px; border-bottom-left-radius: 10px; }
 .frame-corner.br { bottom: -1px; right: -1px; border-bottom-width: 1.5px; border-right-width: 1.5px; border-bottom-right-radius: 10px; }
 .card-plate-meta { display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; margin-bottom: 18px; border-bottom: 1px solid color-mix(in srgb, var(--vp-c-divider) 65%, transparent); font: 9.5px/1 var(--vp-font-family-mono); letter-spacing: .14em; color: var(--vp-c-text-3); }
-.life-card { display: flex; flex-direction: column; height: calc(var(--scene-size) * .9841); padding: 20px 22px 24px; transform: none; }
+.life-card { display: flex; flex-direction: column; min-height: calc(var(--scene-size) * .9841); padding: 20px 22px 24px; transform: none; }
 .landscape-print { position: relative; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; margin-bottom: 18px; padding-bottom: 10px; background: var(--vp-c-bg); border: 1px solid color-mix(in srgb, var(--vp-c-divider) 85%, transparent); border-radius: 6px; overflow: hidden; }
 .wire-frame-stage { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 6px 8px 0; }
 .landscape-exif { display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px 0; border-top: 1px solid color-mix(in srgb, var(--vp-c-divider) 65%, transparent); color: var(--vp-c-text-3); font: 8.5px var(--vp-font-family-mono); letter-spacing: .08em; }

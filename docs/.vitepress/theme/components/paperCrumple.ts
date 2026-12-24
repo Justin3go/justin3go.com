@@ -15,7 +15,7 @@ export function crumplePhase(mix: number) {
   }
 }
 
-export function createPaperCrumple() {
+export function createPaperCrumple(onReady?: () => void) {
   const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' })
   renderer.setClearColor(0, 0)
   renderer.outputColorSpace = THREE.SRGBColorSpace
@@ -35,7 +35,7 @@ export function createPaperCrumple() {
   // The skeleton uses the same folding mesh, but must retain its faint alpha.
   const loadingMaterial = new THREE.MeshBasicMaterial({ map: texture, side: THREE.DoubleSide,
     transparent: true, forceSinglePass: true, alphaTest: .035 })
-  material.onBeforeCompile = shader => {
+  material.onBeforeCompile = (shader: THREE.WebGLProgramParametersWithUniforms) => {
     shader.uniforms.paperLighting = lighting
     shader.fragmentShader = 'uniform float paperLighting;\n' + shader.fragmentShader
     shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
@@ -49,7 +49,7 @@ export function createPaperCrumple() {
       #include <opaque_fragment>
     `)
   }
-  const sheet = new THREE.Mesh(geometry, material)
+  const sheet = new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(geometry, material)
   sheet.scale.setScalar(PAPER_PRINT_SIZE)
   // Match the flat actor exactly, including the area-normalised atlas.
   sheet.position.y = PAPER_STAGE_HEIGHT / 2 - PAPER_PRINT_Y - PAPER_PRINT_SIZE / 2
@@ -77,12 +77,14 @@ export function createPaperCrumple() {
     geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(indices.length * 3), 3).setUsage(THREE.DynamicDrawUsage))
     geometry.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(indices.length * 3), 3))
     worker.terminate()
+    onReady?.()
   }
   worker.onerror = () => { failed = true; worker.terminate() }
   const contextLost = (event: Event) => { event.preventDefault(); failed = true }
   renderer.domElement.addEventListener('webglcontextlost', contextLost)
 
   return {
+    isReady: () => Boolean(samples) && !failed,
     draw(ctx: CanvasRenderingContext2D, mix: number, pixels: number,
       drawPrint: (target: CanvasRenderingContext2D, next: number) => void, loading = false) {
       if (!samples || failed) return false

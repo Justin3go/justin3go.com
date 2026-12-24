@@ -4,4 +4,8 @@ import { createCrumpleMesh, createPaperPath } from './paperCrumplePath'
 // interpolate the same path, including when the user reverses direction.
 const { original, uvs, indices } = createCrumpleMesh()
 const samples = createPaperPath(original, indices, 1, 6, .6, .65, 7)
-self.postMessage({ uvs, indices, samples }, [uvs.buffer, ...samples.map(frame => frame.buffer)])
+const transfer: Transferable[] = [
+  uvs.buffer as ArrayBuffer,
+  ...samples.map(frame => frame.buffer as ArrayBuffer),
+]
+self.postMessage({ uvs, indices, samples }, transfer)

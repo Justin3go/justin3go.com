@@ -2,17 +2,16 @@
 import { BADMINTON_FRAMES, BADMINTON_SHEET } from './paperBadminton'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { PAPER_SCENES, poseFrame, type PaperScene } from './paperJourney'
-import { stageShot, interpolateStage, centerFirstFold, type StageShot } from './paperStage'
+import { stageShot, interpolateStage, centerFirstFold, clampStageStops, type StageShot } from './paperStage'
 import { loadPaperSprite, normalisePaperArea, paperSpritePlacement, loadPaperFrameSheet, drawPaperFrame, type PaperFrameSequence } from './paperSprite'
 import { PAPER_BASELINE, PAPER_PRINT_SIZE, PAPER_STAGE_HEIGHT, PAPER_PERSON_SCALE } from './paperLayout'
 import { PAPER_SKELETON_PATHS } from './paperSkeleton'
 
 type JourneyScene = PaperScene | 'intro'
 const JOURNEY_SCENES: readonly JourneyScene[] = ['intro', ...PAPER_SCENES]
-// Matches .stage-gallery-mat top insets (19.5% default, 25% for seated chat).
+// Matches .stage-gallery-mat top & bottom insets (19.5% top default, 4.8% bottom).
 const STAGE_MAT_TOP_RATIO = .195
 const STAGE_MAT_BOTTOM_RATIO = .048
-const CHAT_MAT_TOP_RATIO = .25
 
 const props = withDefaults(defineProps<{ motion: boolean; locale?: 'zh' | 'en'; inlineScene?: PaperScene }>(), { locale: 'zh' })
 const layer = ref<HTMLElement>()
@@ -56,12 +55,37 @@ const pending = new Set<JourneyScene>()
 const failed = new Set<JourneyScene>()
 let crumple: ReturnType<typeof import('./paperCrumple').createPaperCrumple> | undefined
 let crumpleRequested = false
+let crumpleToken = 0
+const prefersReducedMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+const canUseCrumple = () => !props.inlineScene && !mobile && props.motion && !prefersReducedMotion()
+function disposeCrumple() {
+  crumpleToken += 1
+  crumpleRequested = false
+  if (crumple) {
+    crumple.dispose()
+    crumple = undefined
+    renderDirty = true
+  }
+}
 function prepareCrumple() {
-  if (crumpleRequested || props.inlineScene || mobile || !props.motion) return
+  if (crumpleRequested || !canUseCrumple()) return
   crumpleRequested = true
+  const token = ++crumpleToken
   void import('./paperCrumple').then(({ createPaperCrumple }) => {
-    if (alive) { crumple = createPaperCrumple(); schedule() }
-  }).catch(() => { /* Keep the Canvas fallback if WebGL is unavailable. */ })
+    if (!alive || token !== crumpleToken || !canUseCrumple()) {
+      if (token === crumpleToken) crumpleRequested = false
+      return
+    }
+    crumple = createPaperCrumple(() => {
+      renderDirty = true
+      schedule()
+    })
+    renderDirty = true
+    schedule()
+  }).catch(() => {
+    if (token === crumpleToken) crumpleRequested = false
+    /* Keep the Canvas fallback if WebGL is unavailable. */
+  })
 }
 let root: HTMLElement | null = null
 let hero: HTMLElement | null = null
@@ -73,7 +97,9 @@ let observer: ResizeObserver | undefined
 let themeObserver: MutationObserver | undefined
 let raf = 0
 let alive = true
-let dirty = true
+let layoutDirty = true
+let renderDirty = true
+let lastRenderKey = ''
 let lastPaint = 0
 let pointer = Number.NaN
 let pointerY = 0
@@ -89,6 +115,13 @@ const ease = (value: number) => {
   const t = clamp(value, 0, 1)
   return t * t * (3 - 2 * t)
 }
+function releaseSkeleton(scene: JourneyScene) {
+  const canvasEl = skeletons.get(scene)
+  if (!canvasEl) return
+  canvasEl.width = 0
+  canvasEl.height = 0
+  skeletons.delete(scene)
+}
 
 async function ensure(scene: JourneyScene) {
   if (!alive || sprites.has(scene) || pending.has(scene) || failed.has(scene)) return
@@ -99,6 +132,8 @@ async function ensure(scene: JourneyScene) {
       : await loadPaperSprite(`https://oss.justin3go.com/paper-journey/paper-journey/${scene}.png`, undefined, false, PAPER_PERSON_SCALE[scene])
     if (!alive) return
     sprites.set(scene, sprite)
+    releaseSkeleton(scene)
+    renderDirty = true
     schedule()
   } catch {
     // An unavailable decorative asset never prevents reading or navigation.
@@ -107,41 +142,45 @@ async function ensure(scene: JourneyScene) {
 }
 
 function measure() {
+  const navHeight = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--vp-nav-height')) || 64
   if (props.inlineScene && layer.value) {
-    dirty = false
+    layoutDirty = false
     mobile = innerWidth < 860
     const rect = layer.value.getBoundingClientRect()
     size = rect.width
-    isVisible = mobile && size > 0 && rect.bottom > 64 && rect.top < innerHeight
+    isVisible = mobile && size > 0 && rect.bottom > navHeight && rect.top < innerHeight
     measureCanvas()
     return
   }
   if (!root || !hero || !shots.length || !stage.value || !caption.value || !layer.value) return
-  dirty = false
+  layoutDirty = false
   scrollPosition = window.scrollY
   mobile = innerWidth < 860
+  if (mobile && (crumple || crumpleRequested)) disposeCrumple()
   const heroRect = hero.getBoundingClientRect()
   // Every chapter uses the hero's actual width. There is no miniature dock.
   size = heroRect.width
   const stageHeight = size * PAPER_STAGE_HEIGHT / 600
   const matTopOffset = stageHeight * STAGE_MAT_TOP_RATIO
+  const matBottomOffset = stageHeight * (1 - STAGE_MAT_BOTTOM_RATIO)
   const captionBottomOffset = size * (PAPER_BASELINE + 30) / 600 + 64
   const visualCenterOffset = (matTopOffset + captionBottomOffset) / 2
-  const minMatTop = 88
-  // Center the framed plate + caption within the viewport below the 64px top nav,
+  const minMatTop = navHeight + 24
+  // Center the framed plate + caption within the viewport below the top nav,
   // while keeping at least 24px breathing room below the navbar for headroom.
-  const restingY = Math.max(minMatTop - matTopOffset, (innerHeight + 64) / 2 - visualCenterOffset)
-  // The tall illustration needs room to render, but its height must not delay
-  // the story's scroll stops. Keep the cadence of the original square stage.
-  const timingY = Math.max(96, (innerHeight - size) / 2 + 15)
+  const restingY = Math.max(minMatTop - matTopOffset, (innerHeight + navHeight) / 2 - visualCenterOffset)
+  // Read the computed sticky offset of `.scene-visual` as the single source of truth
+  // shared with CSS chapter scroll-margin-top.
+  const visualEl = root.querySelector<HTMLElement>('.scene-visual')
+  const computedChapterTop = !mobile && visualEl ? parseFloat(getComputedStyle(visualEl).top) : Number.NaN
+  const timingY = Number.isFinite(computedChapterTop) && computedChapterTop > 0
+    ? computedChapterTop
+    : Math.max(navHeight + 32, (innerHeight - size) / 2 + 15)
   const maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight)
-  const stops = shots.map(({ section }, index) => index === 0 ? 0 :
+  const rawStops = shots.map(({ section }, index) => index === 0 ? 0 :
     section.getBoundingClientRect().top + scrollPosition + parseFloat(getComputedStyle(section).paddingTop) - timingY)
-  // The last chapter must be reachable even in unusually tall viewports.
-  if (stops[stops.length - 1] > maxScroll) {
-    const ratio = maxScroll / stops[stops.length - 1]
-    for (let i = 1; i < stops.length; i++) stops[i] *= ratio
-  }
+  // Clamp only unreachable trailing stops so earlier chapters stay synced with CSS anchors.
+  const stops = clampStageStops(rawStops, maxScroll)
   // The hero itself scrolls away, so begin its curl immediately; later chapter
   // pairs keep their eased timing while their artwork stays in view.
   shot = mobile ? { from: 0, to: 0, mix: 0 } : stageShot(scrollPosition, stops, Math.min(940, size * 1.65), true)
@@ -155,6 +194,8 @@ function measure() {
   const closingSection = shots[shots.length - 1].section
   const closingCard = closingSection.querySelector<HTMLElement>('.contact-letter')
   const closingCardRect = closingCard?.getBoundingClientRect()
+  const syncedCardRectFor = (scene: JourneyScene) =>
+    scene === 'photo' ? photoCardRect : scene === 'chat' ? closingCardRect : undefined
   const point = (index: number) => {
     const rect = shots[index].anchor.getBoundingClientRect()
     // On phones the illustration remains in normal hero flow and scrolls away.
@@ -168,24 +209,20 @@ function measure() {
       const section = shots[index].section
       y = Math.min(restingY, section.getBoundingClientRect().top + parseFloat(getComputedStyle(section).paddingTop) - matTopOffset)
     }
-    if (!mobile && shots[index].scene === 'photo' && photoCardRect) {
-      // Lock PLATE 03 vertically to the photography card while it is in the reading band.
-      const matHeight = stageHeight * (1 - STAGE_MAT_TOP_RATIO - STAGE_MAT_BOTTOM_RATIO)
-      const maxMatTop = Math.max(minMatTop, innerHeight - matHeight - 82)
-      const alignedMatTop = clamp(photoCardRect.top, minMatTop, maxMatTop)
-      y = alignedMatTop - matTopOffset
-    }
-    if (!mobile && index === shots.length - 1 && closingCardRect) {
-      // Align PLATE 06's gallery frame top directly with the contact card top
-      // so both framed cards share exact top & bottom edges at the page end.
-      y = closingCardRect.top - stageHeight * CHAT_MAT_TOP_RATIO
+    const syncedRect = !mobile ? syncedCardRectFor(shots[index].scene) : undefined
+    if (syncedRect && syncedRect.height > 0) {
+      // Anchor the plate's bottom edge to its twin card's bottom edge so the
+      // character keeps its exact foot clearance while both frames share 0px edges.
+      y = syncedRect.bottom - matBottomOffset
     }
     return { x: rect.left + (rect.width - size) / 2, y }
   }
   const position = interpolateStage(point(shot.from), point(shot.to), shot.mix, size)
   const { x } = position
-  const lockedToClosing = !mobile && shot.from === shots.length - 1 && shot.to === shots.length - 1 && Boolean(closingCardRect)
-  let y = mobile || lockedToClosing ? position.y : Math.min(position.y, root.getBoundingClientRect().bottom - stageHeight - 125)
+  const activeScene = shot.mix >= .5 ? shots[shot.to].scene : shots[shot.from].scene
+  const activeSyncedRect = !mobile ? syncedCardRectFor(activeScene) : undefined
+  const lockedToCard = !mobile && shot.from === shot.to && Boolean(activeSyncedRect && activeSyncedRect.height > 0)
+  let y = mobile || lockedToCard ? position.y : Math.min(position.y, root.getBoundingClientRect().bottom - stageHeight - 125)
   if (!mobile && shot.from === 0 && shot.to === 1) {
     const printCenterY = (PAPER_BASELINE - PAPER_PRINT_SIZE / 2) * size / 600
     y = centerFirstFold(y, shot.mix, innerHeight, printCenterY)
@@ -219,6 +256,15 @@ function measure() {
     }
   }
   if (mat.value) {
+    if (activeSyncedRect && activeSyncedRect.height > 0) {
+      mat.value.style.top = `${matBottomOffset - activeSyncedRect.height}px`
+      mat.value.style.bottom = 'auto'
+      mat.value.style.height = `${activeSyncedRect.height}px`
+    } else {
+      mat.value.style.top = ''
+      mat.value.style.bottom = ''
+      mat.value.style.height = ''
+    }
     mat.value.style.setProperty('--mat-focus', `${matFocus}`)
     mat.value.style.setProperty('--corner-focus', `${cornerFocus}`)
     mat.value.style.setProperty('--corner-spread', `${cornerSpread.toFixed(2)}px`)
@@ -227,8 +273,8 @@ function measure() {
   caption.value.style.transform = `translate3d(${x}px, ${y + size * (PAPER_BASELINE + 30) / 600 + (1 - matFocus) * 8}px, 0)`
   caption.value.style.width = `${size}px`
   caption.value.style.opacity = `${matFocus}`
-  isVisible = y + stageHeight + 70 > 64 && y < innerHeight && root.getBoundingClientRect().bottom > 64
-  if (mobile) isVisible = isVisible && heroRect.bottom > 64
+  isVisible = y + stageHeight + 70 > navHeight && y < innerHeight && root.getBoundingClientRect().bottom > navHeight
+  if (mobile) isVisible = isVisible && heroRect.bottom > navHeight
   layer.value.style.visibility = isVisible ? 'visible' : 'hidden'
 
   prepareCrumple()
@@ -238,18 +284,26 @@ function measure() {
 function measureCanvas() {
   if (!root) return
   const styles = getComputedStyle(root)
-  ink = styles.getPropertyValue('--vp-c-text-1').trim() || ink
+  const nextInk = styles.getPropertyValue('--vp-c-text-1').trim() || ink
+  if (nextInk !== ink) {
+    ink = nextInk
+    renderDirty = true
+  }
   const pixels = Math.round(Math.max(150, size) * Math.min(devicePixelRatio || 1, 2))
   if (canvas.value && canvas.value.width !== pixels) {
     canvas.value.width = pixels
     canvas.value.height = Math.round(pixels * PAPER_STAGE_HEIGHT / 600)
+    renderDirty = true
   }
 }
 
 // The fallback is an atlas too: frame selection, mirroring, pointer movement,
 // badminton blending and crumple transitions all use the real actor pipeline.
 function skeletonAtlas(scene: JourneyScene) {
-  if (skeletonInk !== ink) { skeletons.clear(); skeletonInk = ink }
+  if (skeletonInk !== ink) {
+    for (const key of Array.from(skeletons.keys())) releaseSkeleton(key)
+    skeletonInk = ink
+  }
   const cached = skeletons.get(scene)
   if (cached) return cached
   const outlines = PAPER_SKELETON_PATHS[scene]
@@ -278,12 +332,21 @@ function skeletonAtlas(scene: JourneyScene) {
   return normalised
 }
 
-function drawActor(from: JourneyScene, to: JourneyScene, mix: number, tick: number, mouse: number) {
+function poseForScene(scene: JourneyScene, mouse: number, tick: number) {
+  return poseFrame(
+    mouse,
+    scene === 'walk'
+      ? (props.inlineScene ? tick : scrollPosition / 300)
+      : (scene === 'code' || scene === 'badminton' ? tick : tick * (scene === 'intro' ? .12 : .25)),
+    scene === 'intro' ? 'chat' : scene,
+    props.motion,
+  )
+}
+
+function drawActor(from: JourneyScene, to: JourneyScene, mix: number, fromFrame: number, toFrame: number, lean: number, tiltY: number) {
   const ctx = context!
-  const frameFor = (scene: JourneyScene) => poseFrame(mouse, scene === 'walk' ? (props.inlineScene ? tick : scrollPosition / 300) : (scene === 'code' || scene === 'badminton' ? tick : tick * (scene === 'intro' ? .12 : .25)), scene === 'intro' ? 'chat' : scene, props.motion)
-  const draw = (scene: JourneyScene, ctx = context!) => {
+  const draw = (scene: JourneyScene, frame: number, ctx = context!) => {
     const atlas = sprites.get(scene) ?? skeletonAtlas(scene)
-    const frame = frameFor(scene)
     if ('frames' in atlas) { drawPaperFrame(ctx, atlas, frame); return }
     const cell = atlas.width / 2
     const placement = paperSpritePlacement(atlas)
@@ -291,20 +354,22 @@ function drawActor(from: JourneyScene, to: JourneyScene, mix: number, tick: numb
     ctx.imageSmoothingQuality = 'high'
     // Face the project content on the right without mirroring the scene lettering.
     if (scene === 'code') { ctx.translate(600, 0); ctx.scale(-1, 1) }
-    const drawFrame = (index: number) => ctx.drawImage(atlas, (index % 2) * cell, Math.floor(index / 2) * cell, cell, cell, placement.x, placement.y, placement.size, placement.size)
-    drawFrame(frame)
+    ctx.drawImage(atlas, (frame % 2) * cell, Math.floor(frame / 2) * cell, cell, cell, placement.x, placement.y, placement.size, placement.size)
     ctx.restore()
   }
   ctx.save()
-  const lean = Number.isFinite(mouse) && props.motion ? mouse * 5 : 0
-  ctx.translate(lean, props.motion ? pointerY * 2 : 0)
-  if (!props.motion || from === to || mix <= 0 || mix >= 1) { draw(mix >= .5 ? to : from); ctx.restore(); return }
+  ctx.translate(lean, tiltY)
+  if (!props.motion || from === to || mix <= 0 || mix >= 1) {
+    draw(mix >= .5 ? to : from, mix >= .5 ? toFrame : fromFrame)
+    ctx.restore()
+    return
+  }
   const drawPrint = (target: CanvasRenderingContext2D, next: number) => {
     target.save()
     // Add premultiplied prints so shared pixels remain opaque at the midpoint.
     target.globalCompositeOperation = 'lighter'
-    if (next < 1) { target.globalAlpha = 1 - next; draw(from, target) }
-    if (next > 0) { target.globalAlpha = next; draw(to, target) }
+    if (next < 1) { target.globalAlpha = 1 - next; draw(from, fromFrame, target) }
+    if (next > 0) { target.globalAlpha = next; draw(to, toFrame, target) }
     target.restore()
   }
   if (!crumple?.draw(ctx, mix, canvas.value!.width, drawPrint, !sprites.has(from) || !sprites.has(to))) {
@@ -317,7 +382,7 @@ function drawActor(from: JourneyScene, to: JourneyScene, mix: number, tick: numb
 function paint(timestamp: number) {
   raf = 0
   if (!alive || document.hidden || !context || !canvas.value) return
-  if (dirty) measure()
+  if (layoutDirty) measure()
   if (!isVisible || (!props.inlineScene && !shots.length)) return
   if (timestamp - lastPaint < 32 && props.motion) { raf = requestAnimationFrame(paint); return }
   lastPaint = timestamp
@@ -328,21 +393,32 @@ function paint(timestamp: number) {
   const next = JOURNEY_SCENES[JOURNEY_SCENES.indexOf(scene) + 1]
   if (!props.inlineScene && !mobile && next && sprites.has(scene)) void ensure(next)
   const tick = props.motion ? timestamp / 1000 : 0
-  const mouse = !props.inlineScene && timestamp - pointerAt < 1800 ? pointer : Number.NaN
-  const ctx = context
-  ctx.setTransform(canvas.value.width / 600, 0, 0, canvas.value.height / PAPER_STAGE_HEIGHT, 0, 0)
-  ctx.clearRect(0, 0, 600, PAPER_STAGE_HEIGHT)
-  ctx.save()
-  // Camera drift responds to scrolling without changing native scroll behaviour.
-  ctx.translate(300, 280)
+  const activeMouse = !props.inlineScene && timestamp - pointerAt < 1800 && Number.isFinite(pointer)
+  const mouse = activeMouse ? pointer : Number.NaN
+  const lean = activeMouse && props.motion ? mouse * 5 : 0
+  const tiltY = activeMouse && props.motion ? pointerY * 2 : 0
   const camera = props.motion ? clamp(scrollEnergy / 900, -.018, .018) : 0
-  ctx.rotate(camera)
-  ctx.translate(-300, -280)
   scrollEnergy *= .84
-  ctx.fillStyle = ink; ctx.globalAlpha = .055
-  ctx.beginPath(); ctx.ellipse(300, PAPER_BASELINE + 3, 122, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1
-  drawActor(blend.from, blend.to, blend.mix, tick, mouse)
-  ctx.restore()
+  if (Math.abs(scrollEnergy) < .05) scrollEnergy = 0
+  const fromFrame = poseForScene(blend.from, mouse, tick)
+  const toFrame = blend.from === blend.to ? fromFrame : poseForScene(blend.to, mouse, tick)
+  const renderKey = `${blend.from}:${fromFrame}:${sprites.has(blend.from) ? 1 : 0}|${blend.to}:${toFrame}:${sprites.has(blend.to) ? 1 : 0}|${blend.mix.toFixed(4)}|${crumple?.isReady() ? 1 : 0}|${camera.toFixed(4)}|${lean.toFixed(2)}|${tiltY.toFixed(2)}|${ink}|${canvas.value.width}x${canvas.value.height}`
+  if (renderDirty || renderKey !== lastRenderKey) {
+    const ctx = context
+    ctx.setTransform(canvas.value.width / 600, 0, 0, canvas.value.height / PAPER_STAGE_HEIGHT, 0, 0)
+    ctx.clearRect(0, 0, 600, PAPER_STAGE_HEIGHT)
+    ctx.save()
+    // Camera drift responds to scrolling without changing native scroll behaviour.
+    ctx.translate(300, 280)
+    ctx.rotate(camera)
+    ctx.translate(-300, -280)
+    ctx.fillStyle = ink; ctx.globalAlpha = .055
+    ctx.beginPath(); ctx.ellipse(300, PAPER_BASELINE + 3, 122, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1
+    drawActor(blend.from, blend.to, blend.mix, fromFrame, toFrame, lean, tiltY)
+    ctx.restore()
+    renderDirty = false
+    lastRenderKey = renderKey
+  }
   if (props.motion) raf = requestAnimationFrame(paint)
 }
 
@@ -350,9 +426,9 @@ function schedule() { if (alive && !raf && !document.hidden) raf = requestAnimat
 function scroll() {
   scrollEnergy = window.scrollY - previousScroll
   previousScroll = window.scrollY
-  dirty = true; schedule()
+  layoutDirty = true; schedule()
 }
-function refresh() { dirty = true; schedule() }
+function refresh() { layoutDirty = true; renderDirty = true; schedule() }
 function move(event: PointerEvent) {
   if (event.pointerType !== 'mouse' || !props.motion) return
   pointer = clamp(event.clientX / innerWidth * 2 - 1, -1, 1)
@@ -360,7 +436,10 @@ function move(event: PointerEvent) {
   pointerAt = performance.now(); schedule()
 }
 function visibility() { cancelAnimationFrame(raf); raf = 0; refresh() }
-watch(() => props.motion, refresh)
+watch(() => props.motion, active => {
+  if (!active) disposeCrumple()
+  refresh()
+})
 onMounted(() => {
   root = layer.value?.closest('.profile-home') ?? null
   hero = root?.querySelector('.hero-art') ?? null
@@ -374,6 +453,10 @@ onMounted(() => {
   observer = new ResizeObserver(refresh)
   if (root) observer.observe(root)
   if (hero) observer.observe(hero)
+  const lifeCard = root?.querySelector<HTMLElement>('.life-card')
+  const contactCard = root?.querySelector<HTMLElement>('.contact-letter')
+  if (lifeCard) observer.observe(lifeCard)
+  if (contactCard) observer.observe(contactCard)
   if (props.inlineScene && layer.value) observer.observe(layer.value)
   themeObserver = new MutationObserver(refresh)
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] })
@@ -395,8 +478,9 @@ onUnmounted(() => {
   removeEventListener('scroll', scroll); removeEventListener('resize', refresh)
   removeEventListener('pointermove', move)
   document.removeEventListener('visibilitychange', visibility)
-  crumple?.dispose()
+  disposeCrumple()
   sprites.clear()
+  for (const key of Array.from(skeletons.keys())) releaseSkeleton(key)
   skeletons.clear()
 })
 </script>
@@ -435,7 +519,7 @@ onUnmounted(() => {
 .stage-corner.br { bottom: -1px; right: -1px; border-bottom-width: 1.5px; border-right-width: 1.5px; border-bottom-right-radius: 10px; transform: translate3d(var(--corner-spread), var(--corner-spread), 0); }
 .stage-meta-top { position: absolute; top: 20px; left: 22px; right: 22px; display: flex; justify-content: space-between; font: 9.5px/1 var(--vp-font-family-mono); letter-spacing: .14em; color: var(--vp-c-text-3); opacity: var(--mat-focus); transform: translate3d(0, var(--meta-shift), 0); will-change: opacity, transform; }
 .stage-watermark { position: absolute; top: 34px; left: 20px; font-size: clamp(84px, 10vw, 136px); line-height: .95; font-weight: 900; color: transparent; -webkit-text-stroke: 1px color-mix(in srgb, var(--vp-c-brand-1) 18%, var(--vp-c-divider)); opacity: calc(.55 * var(--mat-focus)); transform: translate3d(0, var(--meta-shift), 0); pointer-events: none; user-select: none; will-change: opacity, transform; }
-:global(.dark) .stage-watermark { -webkit-text-stroke-color: color-mix(in srgb, var(--vp-c-brand-1) 28%, var(--vp-c-divider)); opacity: calc(.75 * var(--mat-focus)); }
+.dark .stage-watermark { -webkit-text-stroke-color: color-mix(in srgb, var(--vp-c-brand-1) 28%, var(--vp-c-divider)); opacity: calc(.75 * var(--mat-focus)); }
 .paper-canvas { position: relative; z-index: 1; width: 100%; height: 100%; display: block; }
 .paper-caption { position: absolute; top: 0; left: 0; text-align: center; color: var(--vp-c-text-2); will-change: transform; }
 .paper-scene-index { display: flex; gap: 9px; align-items: center; justify-content: center; font: 9px var(--vp-font-family-mono); letter-spacing: .08em; color: var(--vp-c-brand-1); }

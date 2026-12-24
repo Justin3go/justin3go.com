@@ -99,6 +99,24 @@ export function interpolateStage(
   }
 }
 
+/**
+ * Clamp unreachable trailing stops on tall viewports without compressing
+ * reachable earlier chapters, preserving strict monotonicity for `stageShot`.
+ */
+export function clampStageStops(stops: readonly number[], maxScroll: number): number[] {
+  const result = stops.slice()
+  if (result.length < 2 || !Number.isFinite(maxScroll) || maxScroll <= 0) return result
+  const last = result.length - 1
+  if (result[last] <= maxScroll) return result
+  result[last] = maxScroll
+  for (let index = last - 1; index >= 1; index -= 1) {
+    if (result[index] >= result[index + 1]) {
+      result[index] = Math.max(0, result[index + 1] - 1)
+    }
+  }
+  return result
+}
+
 /** Keep the first folded sheet in view while its hero anchor scrolls away. */
 export function centerFirstFold(stageY: number, mix: number, viewportHeight: number, printCenterY: number): number {
   if (![stageY, mix, viewportHeight, printCenterY].every(Number.isFinite)) return stageY

@@ -10,23 +10,26 @@ importers:
     dependencies:
       '@giscus/vue':
         specifier: ^3.0.0
-        version: 3.0.0(vue@3.5.13)
+        version: 3.0.0(vue@3.5.13(typescript@5.9.3))
       tdesign-icons-vue-next:
         specifier: ^0.2.2
-        version: 0.2.2(vue@3.5.13)
+        version: 0.2.2(vue@3.5.13(typescript@5.9.3))
       tdesign-vue-next:
         specifier: ^1.11.1
-        version: 1.11.1(vue@3.5.13)
+        version: 1.11.1(vue@3.5.13(typescript@5.9.3))
       three:
         specifier: ^0.186.0
         version: 0.186.0
       vue:
         specifier: ^3.5.13
-        version: 3.5.13
+        version: 3.5.13(typescript@5.9.3)
     devDependencies:
       '@types/node':
         specifier: ^20.12.12
         version: 20.12.12
+      '@types/three':
+        specifier: ^0.186.0
+        version: 0.186.0
       feed:
         specifier: ^4.2.2
         version: 4.2.2
@@ -36,15 +39,18 @@ importers:
       sass:
         specifier: ^1.77.2
         version: 1.77.2
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
       unplugin-auto-import:
         specifier: ^0.17.6
-        version: 0.17.6(@vueuse/core@12.7.0)(rollup@4.34.8)
+        version: 0.17.6(@vueuse/core@12.7.0(typescript@5.9.3))(rollup@4.34.8)
       unplugin-vue-components:
         specifier: ^0.27.0
-        version: 0.27.0(@babel/parser@7.26.9)(rollup@4.34.8)(vue@3.5.13)
+        version: 0.27.0(@babel/parser@7.26.9)(rollup@4.34.8)(vue@3.5.13(typescript@5.9.3))
       vitepress:
         specifier: 2.0.0-alpha.2
-        version: 2.0.0-alpha.2(@algolia/client-search@5.20.3)(@types/node@20.12.12)(markdown-it-mathjax3@4.3.2)(postcss@8.5.3)(sass@1.77.2)(search-insights@2.14.0)(sortablejs@1.15.2)
+        version: 2.0.0-alpha.2(@algolia/client-search@5.20.3)(@types/node@20.12.12)(markdown-it-mathjax3@4.3.2)(postcss@8.5.3)(sass@1.77.2)(search-insights@2.14.0)(sortablejs@1.15.2)(typescript@5.9.3)
 
 packages:
 
@@ -143,6 +149,9 @@ packages:
   '@babel/types@7.26.9':
     resolution: {integrity: sha512-Y3IR1cRnOxOCDvMmNiym7XpXQ93iGDDPHx+Zj+NM+rg0fBaShfQLkg+hKPaZCEvg5N/LeCo4+Rj/i3FuJsIQaw==}
     engines: {node: '>=6.9.0'}
+
+  '@dimforge/rapier3d-compat@0.12.0':
+    resolution: {integrity: sha512-uekIGetywIgopfD97oDL5PfeezkFpNhwlzlaEYNOA0N6ghdsOvh/HYjSMek5Q2O1PYvRSDFcqFVJl4r4ZBwOow==}
 
   '@docsearch/css@3.9.0':
     resolution: {integrity: sha512-cQbnVbq0rrBwNAKegIac/t6a8nWoUAn8frnkLFW6YARaRmAQr5/Eoe6Ln2fqkUCZ40KpdrKbpSAmgrkviOxuWA==}
@@ -493,6 +502,9 @@ packages:
   '@shikijs/vscode-textmate@10.0.2':
     resolution: {integrity: sha512-83yeghZ2xxin3Nj8z1NMd/NCuca+gsYXswywDy5bHvwlWL8tpTQmzGeUuHd9FC3E/SBEMvzJRwWEOz5gGes9Qg==}
 
+  '@tweenjs/tween.js@23.1.3':
+    resolution: {integrity: sha512-vJmvvwFxYuGnF2axRtPYocag6Clbb5YS7kLL+SO/TeVFzHqDIWrNKYtcsPMibjDx9O+bu+psAy9NKfWklassUA==}
+
   '@types/estree@1.0.5':
     resolution: {integrity: sha512-/kYRxGDLWzHOB7q+wtSUQlFrtcdUccpfy+X+9iMBpHK8QLLhx2wIPYuS5DYtR9Wa/YlZAbIovy7qVdB1Aq6Lyw==}
 
@@ -526,6 +538,12 @@ packages:
   '@types/sortablejs@1.15.8':
     resolution: {integrity: sha512-b79830lW+RZfwaztgs1aVPgbasJ8e7AXtZYHTELNXZPsERt4ymJdjV4OccDbHQAvHrCcFpbF78jkm0R6h/pZVg==}
 
+  '@types/stats.js@0.17.4':
+    resolution: {integrity: sha512-jIBvWWShCvlBqBNIZt0KAshWpvSjhkwkEu4ZUcASoAvhmrgAUI2t1dXrjSL4xXVLB4FznPrIsX3nKXFl/Dt4vA==}
+
+  '@types/three@0.186.0':
+    resolution: {integrity: sha512-mxYSBpDC+D0pLfSP6sW4WZTcT+nrtmZcimMqnVmy36Hte3XpeYSrvgg4TRdaM1GemGog1AWzI5qL2VoIfMXbJQ==}
+
   '@types/tinycolor2@1.4.6':
     resolution: {integrity: sha512-iEN8J0BoMnsWBqjVbWH/c0G0Hh7O21lpR2/+PrvAVgWdzL7eexIFm4JN/Wn10PTcmNdtS6U67r499mlWMXOxNw==}
 
@@ -540,6 +558,9 @@ packages:
 
   '@types/web-bluetooth@0.0.20':
     resolution: {integrity: sha512-g9gZnnXVq7gM7v3tJCWV/qw7w+KeOlSHAhgF9RytFyifW6AF61hdT2ucrYhPq9hLs5JIryeupHV3qGk95dH9ow==}
+
+  '@types/webxr@0.5.24':
+    resolution: {integrity: sha512-h8fgEd/DpoS9CBrjEQXR+dIDraopAEfu4wYVNY2tEPwk60stPWhvZMf4Foo5FakuQ7HFZoa8WceaWFervK2Ovg==}
 
   '@ungap/structured-clone@1.3.0':
     resolution: {integrity: sha512-WmoN8qaIAo7WTYWbAZuG8PYEhn5fkz7dZrqTBZ7dtt//lL2Gwms1IcnQ5yHqjDfX8Ft5j4YzDM23f87zBfDe9g==}
@@ -805,6 +826,9 @@ packages:
     resolution: {integrity: sha512-u5/sxGfiMfZNtJ3OvQpXcvotFpYkL0n9u9mM2vkui2nGo8b4wvDkJ8gAkYqbA8QpGyFCv3RK0Z+Iv+9veCS9bQ==}
     engines: {node: '>=0.4.0'}
 
+  fflate@0.8.4:
+    resolution: {integrity: sha512-31zLjOeUJqsPvFbeH42HtJbWsD1yuoqmx8qkBr34rC7FbWbN8R8wdFydoXLcT2zM+LjOdXZxUQ6e7lcub5vuoQ==}
+
   fill-range@7.1.1:
     resolution: {integrity: sha512-YsGpe3WHLK8ZYi4tWDg2Jy3ebRz2rXowDxnld4bkQB00cc/1Zw9AWnC0i9ztDJitivtQvaI9KaLyKrc+hBW0yg==}
     engines: {node: '>=8'}
@@ -924,6 +948,9 @@ packages:
   merge2@1.4.1:
     resolution: {integrity: sha512-8q7VEgMJW4J8tcfVPy8g09NcQwZdbwFEqhe/WZkoIzjn/3TGDwtOCYtXGxA3O8tPzpczCCDgv+P2P5y00ZJOOg==}
     engines: {node: '>= 8'}
+
+  meshoptimizer@1.1.1:
+    resolution: {integrity: sha512-oRFNWJRDA/WTrVj7NWvqa5HqE1t9MYDj2VaWirQCzCCrAd2GHrqR/sQezCxiWATPNlKTcRaPRHPJwIRoPBAp5g==}
 
   mhchemparser@4.2.1:
     resolution: {integrity: sha512-kYmyrCirqJf3zZ9t/0wGgRZ4/ZJw//VwaRVGA75C4nhE60vtnIzhl9J9ndkX/h6hxSN7pjg/cE0VxbnNM+bnDQ==}
@@ -1161,6 +1188,11 @@ packages:
 
   tslib@2.6.3:
     resolution: {integrity: sha512-xNvxJEOUiWPGhUuUdQgAJPKOOJfGnIyKySOc09XkKsgdUV/3E2zvwZYdejjmRgPCgcym1juLH3226yA7sEFJKQ==}
+
+  typescript@5.9.3:
+    resolution: {integrity: sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw==}
+    engines: {node: '>=14.17'}
+    hasBin: true
 
   ufo@1.5.3:
     resolution: {integrity: sha512-Y7HYmWaFwPUmkoQCUIAYpKqkOf+SbVj/2fJJZ4RJMCfZp0rTGwRbzQD+HghfnhKOjL9E01okqz+ncJskGYfBNw==}
@@ -1446,6 +1478,8 @@ snapshots:
       '@babel/helper-string-parser': 7.25.9
       '@babel/helper-validator-identifier': 7.25.9
 
+  '@dimforge/rapier3d-compat@0.12.0': {}
+
   '@docsearch/css@3.9.0': {}
 
   '@docsearch/js@3.9.0(@algolia/client-search@5.20.3)(search-insights@2.14.0)':
@@ -1545,10 +1579,10 @@ snapshots:
   '@esbuild/win32-x64@0.24.2':
     optional: true
 
-  '@giscus/vue@3.0.0(vue@3.5.13)':
+  '@giscus/vue@3.0.0(vue@3.5.13(typescript@5.9.3))':
     dependencies:
       giscus: 1.5.0
-      vue: 3.5.13
+      vue: 3.5.13(typescript@5.9.3)
 
   '@iconify-json/simple-icons@1.2.25':
     dependencies:
@@ -1685,6 +1719,8 @@ snapshots:
 
   '@shikijs/vscode-textmate@10.0.2': {}
 
+  '@tweenjs/tween.js@23.1.3': {}
+
   '@types/estree@1.0.5': {}
 
   '@types/estree@1.0.6': {}
@@ -1718,6 +1754,17 @@ snapshots:
 
   '@types/sortablejs@1.15.8': {}
 
+  '@types/stats.js@0.17.4': {}
+
+  '@types/three@0.186.0':
+    dependencies:
+      '@dimforge/rapier3d-compat': 0.12.0
+      '@tweenjs/tween.js': 23.1.3
+      '@types/stats.js': 0.17.4
+      '@types/webxr': 0.5.24
+      fflate: 0.8.4
+      meshoptimizer: 1.1.1
+
   '@types/tinycolor2@1.4.6': {}
 
   '@types/trusted-types@2.0.7': {}
@@ -1728,12 +1775,14 @@ snapshots:
 
   '@types/web-bluetooth@0.0.20': {}
 
+  '@types/webxr@0.5.24': {}
+
   '@ungap/structured-clone@1.3.0': {}
 
-  '@vitejs/plugin-vue@5.2.1(vite@6.1.1(@types/node@20.12.12)(sass@1.77.2))(vue@3.5.13)':
+  '@vitejs/plugin-vue@5.2.1(vite@6.1.1(@types/node@20.12.12)(sass@1.77.2))(vue@3.5.13(typescript@5.9.3))':
     dependencies:
       vite: 6.1.1(@types/node@20.12.12)(sass@1.77.2)
-      vue: 3.5.13
+      vue: 3.5.13(typescript@5.9.3)
 
   '@vue/compiler-core@3.5.13':
     dependencies:
@@ -1799,28 +1848,28 @@ snapshots:
       '@vue/shared': 3.5.13
       csstype: 3.1.3
 
-  '@vue/server-renderer@3.5.13(vue@3.5.13)':
+  '@vue/server-renderer@3.5.13(vue@3.5.13(typescript@5.9.3))':
     dependencies:
       '@vue/compiler-ssr': 3.5.13
       '@vue/shared': 3.5.13
-      vue: 3.5.13
+      vue: 3.5.13(typescript@5.9.3)
 
   '@vue/shared@3.5.13': {}
 
-  '@vueuse/core@12.7.0':
+  '@vueuse/core@12.7.0(typescript@5.9.3)':
     dependencies:
       '@types/web-bluetooth': 0.0.20
       '@vueuse/metadata': 12.7.0
-      '@vueuse/shared': 12.7.0
-      vue: 3.5.13
+      '@vueuse/shared': 12.7.0(typescript@5.9.3)
+      vue: 3.5.13(typescript@5.9.3)
     transitivePeerDependencies:
       - typescript
 
-  '@vueuse/integrations@12.7.0(focus-trap@7.6.4)(sortablejs@1.15.2)':
+  '@vueuse/integrations@12.7.0(focus-trap@7.6.4)(sortablejs@1.15.2)(typescript@5.9.3)':
     dependencies:
-      '@vueuse/core': 12.7.0
-      '@vueuse/shared': 12.7.0
-      vue: 3.5.13
+      '@vueuse/core': 12.7.0(typescript@5.9.3)
+      '@vueuse/shared': 12.7.0(typescript@5.9.3)
+      vue: 3.5.13(typescript@5.9.3)
     optionalDependencies:
       focus-trap: 7.6.4
       sortablejs: 1.15.2
@@ -1829,9 +1878,9 @@ snapshots:
 
   '@vueuse/metadata@12.7.0': {}
 
-  '@vueuse/shared@12.7.0':
+  '@vueuse/shared@12.7.0(typescript@5.9.3)':
     dependencies:
-      vue: 3.5.13
+      vue: 3.5.13(typescript@5.9.3)
     transitivePeerDependencies:
       - typescript
 
@@ -2032,6 +2081,8 @@ snapshots:
     dependencies:
       xml-js: 1.6.11
 
+  fflate@0.8.4: {}
+
   fill-range@7.1.1:
     dependencies:
       to-regex-range: 5.0.1
@@ -2187,6 +2238,8 @@ snapshots:
   mensch@0.3.4: {}
 
   merge2@1.4.1: {}
+
+  meshoptimizer@1.1.1: {}
 
   mhchemparser@4.2.1: {}
 
@@ -2398,17 +2451,17 @@ snapshots:
 
   tabbable@6.2.0: {}
 
-  tdesign-icons-vue-next@0.2.2(vue@3.5.13):
+  tdesign-icons-vue-next@0.2.2(vue@3.5.13(typescript@5.9.3)):
     dependencies:
       '@babel/runtime': 7.24.6
-      vue: 3.5.13
+      vue: 3.5.13(typescript@5.9.3)
 
-  tdesign-icons-vue-next@0.3.4(vue@3.5.13):
+  tdesign-icons-vue-next@0.3.4(vue@3.5.13(typescript@5.9.3)):
     dependencies:
       '@babel/runtime': 7.24.6
-      vue: 3.5.13
+      vue: 3.5.13(typescript@5.9.3)
 
-  tdesign-vue-next@1.11.1(vue@3.5.13):
+  tdesign-vue-next@1.11.1(vue@3.5.13(typescript@5.9.3)):
     dependencies:
       '@babel/runtime': 7.24.6
       '@popperjs/core': 2.11.8
@@ -2420,10 +2473,10 @@ snapshots:
       lodash-es: 4.17.21
       mitt: 3.0.1
       sortablejs: 1.15.2
-      tdesign-icons-vue-next: 0.3.4(vue@3.5.13)
+      tdesign-icons-vue-next: 0.3.4(vue@3.5.13(typescript@5.9.3))
       tinycolor2: 1.6.0
       validator: 13.12.0
-      vue: 3.5.13
+      vue: 3.5.13(typescript@5.9.3)
 
   three@0.186.0: {}
 
@@ -2438,6 +2491,8 @@ snapshots:
   trim-lines@3.0.1: {}
 
   tslib@2.6.3: {}
+
+  typescript@5.9.3: {}
 
   ufo@1.5.3: {}
 
@@ -2484,7 +2539,7 @@ snapshots:
       unist-util-is: 6.0.0
       unist-util-visit-parents: 6.0.1
 
-  unplugin-auto-import@0.17.6(@vueuse/core@12.7.0)(rollup@4.34.8):
+  unplugin-auto-import@0.17.6(@vueuse/core@12.7.0(typescript@5.9.3))(rollup@4.34.8):
     dependencies:
       '@antfu/utils': 0.7.8
       '@rollup/pluginutils': 5.1.0(rollup@4.34.8)
@@ -2495,11 +2550,11 @@ snapshots:
       unimport: 3.7.2(rollup@4.34.8)
       unplugin: 1.10.1
     optionalDependencies:
-      '@vueuse/core': 12.7.0
+      '@vueuse/core': 12.7.0(typescript@5.9.3)
     transitivePeerDependencies:
       - rollup
 
-  unplugin-vue-components@0.27.0(@babel/parser@7.26.9)(rollup@4.34.8)(vue@3.5.13):
+  unplugin-vue-components@0.27.0(@babel/parser@7.26.9)(rollup@4.34.8)(vue@3.5.13(typescript@5.9.3)):
     dependencies:
       '@antfu/utils': 0.7.8
       '@rollup/pluginutils': 5.1.0(rollup@4.34.8)
@@ -2511,7 +2566,7 @@ snapshots:
       minimatch: 9.0.4
       resolve: 1.22.8
       unplugin: 1.10.1
-      vue: 3.5.13
+      vue: 3.5.13(typescript@5.9.3)
     optionalDependencies:
       '@babel/parser': 7.26.9
     transitivePeerDependencies:
@@ -2549,7 +2604,7 @@ snapshots:
       fsevents: 2.3.3
       sass: 1.77.2
 
-  vitepress@2.0.0-alpha.2(@algolia/client-search@5.20.3)(@types/node@20.12.12)(markdown-it-mathjax3@4.3.2)(postcss@8.5.3)(sass@1.77.2)(search-insights@2.14.0)(sortablejs@1.15.2):
+  vitepress@2.0.0-alpha.2(@algolia/client-search@5.20.3)(@types/node@20.12.12)(markdown-it-mathjax3@4.3.2)(postcss@8.5.3)(sass@1.77.2)(search-insights@2.14.0)(sortablejs@1.15.2)(typescript@5.9.3):
     dependencies:
       '@docsearch/css': 3.9.0
       '@docsearch/js': 3.9.0(@algolia/client-search@5.20.3)(search-insights@2.14.0)
@@ -2558,17 +2613,17 @@ snapshots:
       '@shikijs/transformers': 2.5.0
       '@shikijs/types': 2.5.0
       '@types/markdown-it': 14.1.2
-      '@vitejs/plugin-vue': 5.2.1(vite@6.1.1(@types/node@20.12.12)(sass@1.77.2))(vue@3.5.13)
+      '@vitejs/plugin-vue': 5.2.1(vite@6.1.1(@types/node@20.12.12)(sass@1.77.2))(vue@3.5.13(typescript@5.9.3))
       '@vue/devtools-api': 7.7.2
       '@vue/shared': 3.5.13
-      '@vueuse/core': 12.7.0
-      '@vueuse/integrations': 12.7.0(focus-trap@7.6.4)(sortablejs@1.15.2)
+      '@vueuse/core': 12.7.0(typescript@5.9.3)
+      '@vueuse/integrations': 12.7.0(focus-trap@7.6.4)(sortablejs@1.15.2)(typescript@5.9.3)
       focus-trap: 7.6.4
       mark.js: 8.11.1
       minisearch: 7.1.2
       shiki: 2.5.0
       vite: 6.1.1(@types/node@20.12.12)(sass@1.77.2)
-      vue: 3.5.13
+      vue: 3.5.13(typescript@5.9.3)
     optionalDependencies:
       markdown-it-mathjax3: 4.3.2
       postcss: 8.5.3
@@ -2602,13 +2657,15 @@ snapshots:
       - universal-cookie
       - yaml
 
-  vue@3.5.13:
+  vue@3.5.13(typescript@5.9.3):
     dependencies:
       '@vue/compiler-dom': 3.5.13
       '@vue/compiler-sfc': 3.5.13
       '@vue/runtime-dom': 3.5.13
-      '@vue/server-renderer': 3.5.13(vue@3.5.13)
+      '@vue/server-renderer': 3.5.13(vue@3.5.13(typescript@5.9.3))
       '@vue/shared': 3.5.13
+    optionalDependencies:
+      typescript: 5.9.3
 
   web-resource-inliner@6.0.1:
     dependencies:
