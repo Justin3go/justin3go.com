@@ -41,9 +41,9 @@ const items = computed(() => [...(props.locale === "en" ? enItems : zhItems)].re
 .profile-timeline { list-style: none; padding: 0; margin: 0; }
 .profile-timeline li { position: relative; margin: 0; padding: 0 0 30px 28px; border-left: 1px solid var(--vp-c-divider); }
 .profile-timeline li:last-child { padding-bottom: 0; border-left-color: transparent; }
-.timeline-dot { position: absolute; left: -4px; top: 6px; width: 7px; height: 7px; box-sizing: border-box; border-radius: 0; border: 1px solid var(--vp-c-text-3); background: var(--vp-c-bg); }
-.current .timeline-dot { left: -5px; top: 5px; width: 9px; height: 9px; border: 1.5px solid var(--vp-c-brand-1); background: var(--vp-c-bg); box-shadow: none; }
-.current .timeline-dot::after { content: ''; position: absolute; inset: 0; margin: auto; width: 3px; height: 3px; background: var(--vp-c-brand-1); }
+.timeline-dot { position: absolute; left: -4px; top: 6px; width: 7px; height: 7px; box-sizing: border-box; border-radius: 2px; border: 1px solid var(--vp-c-text-3); background: var(--vp-c-bg); }
+.current .timeline-dot { left: -5px; top: 5px; width: 9px; height: 9px; border-radius: 2.5px; border: 1.5px solid var(--vp-c-brand-1); background: var(--vp-c-bg); box-shadow: none; }
+.current .timeline-dot::after { content: ''; position: absolute; inset: 0; margin: auto; width: 3px; height: 3px; border-radius: 1px; background: var(--vp-c-brand-1); }
 .profile-timeline time { display: block; margin-bottom: 8px; font: 10px var(--vp-font-family-mono); color: var(--vp-c-text-2); }
 .current time { color: var(--vp-c-brand-1); }
 .profile-timeline strong { font-size: 15px; line-height: 1.6; font-weight: 550; }

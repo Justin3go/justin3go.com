@@ -319,15 +319,15 @@ onUnmounted(() => {
 .profile-home .eyebrow { margin-bottom: 18px; color: var(--home-accent); font: 10px var(--vp-font-family-mono); letter-spacing: .09em; }
 .profile-home h2 { font-size: clamp(28px, 3vw, 43px); letter-spacing: -.04em; line-height: 1.4; font-weight: 550; }
 .section-heading { margin-bottom: 35px; }.section-description { max-width: 520px; font-size: 15px; line-height: 1.95; color: var(--vp-c-text-2); margin-top: 21px !important; text-wrap: pretty; }
-.gallery-card { position: relative; background: var(--vp-c-bg); border: 1px solid var(--vp-c-divider); border-radius: 0; box-shadow: none; }
-.frame-corner { position: absolute; width: 9px; height: 9px; border: 0 solid color-mix(in srgb, var(--home-accent) 50%, var(--vp-c-divider)); pointer-events: none; }
-.frame-corner.tl { top: -1px; left: -1px; border-top-width: 1.5px; border-left-width: 1.5px; }
-.frame-corner.tr { top: -1px; right: -1px; border-top-width: 1.5px; border-right-width: 1.5px; }
-.frame-corner.bl { bottom: -1px; left: -1px; border-bottom-width: 1.5px; border-left-width: 1.5px; }
-.frame-corner.br { bottom: -1px; right: -1px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+.gallery-card { position: relative; background: var(--vp-c-bg); border: 1px solid var(--vp-c-divider); border-radius: 10px; box-shadow: none; }
+.frame-corner { position: absolute; width: 14px; height: 14px; border: 0 solid color-mix(in srgb, var(--home-accent) 55%, var(--vp-c-divider)); pointer-events: none; }
+.frame-corner.tl { top: -1px; left: -1px; border-top-width: 1.5px; border-left-width: 1.5px; border-top-left-radius: 10px; }
+.frame-corner.tr { top: -1px; right: -1px; border-top-width: 1.5px; border-right-width: 1.5px; border-top-right-radius: 10px; }
+.frame-corner.bl { bottom: -1px; left: -1px; border-bottom-width: 1.5px; border-left-width: 1.5px; border-bottom-left-radius: 10px; }
+.frame-corner.br { bottom: -1px; right: -1px; border-bottom-width: 1.5px; border-right-width: 1.5px; border-bottom-right-radius: 10px; }
 .card-plate-meta { display: flex; justify-content: space-between; align-items: center; padding-bottom: 14px; margin-bottom: 18px; border-bottom: 1px solid color-mix(in srgb, var(--vp-c-divider) 65%, transparent); font: 9.5px/1 var(--vp-font-family-mono); letter-spacing: .14em; color: var(--vp-c-text-3); }
 .life-card { display: flex; flex-direction: column; height: calc(var(--scene-size) * .9841); padding: 20px 22px 24px; transform: none; }
-.landscape-print { position: relative; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; margin-bottom: 18px; padding-bottom: 10px; background: var(--vp-c-bg-soft); border: 1px solid color-mix(in srgb, var(--vp-c-divider) 80%, transparent); border-radius: 0; }
+.landscape-print { position: relative; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; margin-bottom: 18px; padding-bottom: 10px; background: var(--vp-c-bg-soft); border: 1px solid color-mix(in srgb, var(--vp-c-divider) 80%, transparent); border-radius: 6px; overflow: hidden; }
 .landscape-print svg { display: block; flex: 1 1 auto; width: 100%; height: 100%; min-height: 0; }
 .landscape-print .sky-field { fill: color-mix(in srgb, var(--home-accent) 5%, var(--vp-c-bg)); }
 .landscape-print .thirds { stroke: color-mix(in srgb, var(--vp-c-text-3) 55%, transparent); }
@@ -341,7 +341,7 @@ onUnmounted(() => {
 .margin-note { margin: 28px 0 0 !important; padding-left: 16px; border-left: 2px solid color-mix(in srgb, var(--home-accent) 30%, var(--vp-c-divider)); font-size: 13.5px; line-height: 1.9; color: var(--vp-c-text-2); }
 .play-section .spread-copy { padding-top: 42px; }
 .court-note { margin-top: 36px; padding: 24px 24px 22px; transform: none; clip-path: none; }
-.court-sketch { display: block; width: 100%; max-height: 170px; padding: 14px; margin-bottom: 18px; background: color-mix(in srgb, var(--vp-c-bg-soft) 70%, var(--vp-c-bg)); border: 1px solid color-mix(in srgb, var(--vp-c-divider) 65%, transparent); stroke: var(--home-accent); stroke-width: 1; opacity: .85; }
+.court-sketch { display: block; width: 100%; max-height: 170px; padding: 14px; margin-bottom: 18px; background: color-mix(in srgb, var(--vp-c-bg-soft) 70%, var(--vp-c-bg)); border: 1px solid color-mix(in srgb, var(--vp-c-divider) 65%, transparent); border-radius: 6px; stroke: var(--home-accent); stroke-width: 1; opacity: .85; }
 .court-net { stroke-width: 1.5; }
 .court-flight { stroke-width: 1.25; stroke-dasharray: 3 4; }
 .court-target { fill: var(--home-accent); }
