@@ -21,6 +21,16 @@ const mounted = ref(false)
 const current = ref<JourneyScene>(props.inlineScene ?? 'intro')
 const inHero = ref(true)
 const sceneNumber = computed(() => JOURNEY_SCENES.indexOf(current.value) + 1)
+const plateNumber = computed(() => String(sceneNumber.value).padStart(2, '0'))
+const plateLabels: Record<JourneyScene, string> = {
+  intro: 'INTRO',
+  code: 'WORK',
+  photo: 'PHOTOGRAPHY',
+  badminton: 'BADMINTON',
+  walk: 'JOURNEY',
+  chat: 'CONTACT',
+}
+const stageOpacity = ref(1)
 const descriptions = computed(() => props.locale === 'en' ? {
   intro: ['Hi, I’m Justin3go.', 'Welcome to my little corner of the world.'],
   code: ['A little idea, made real.', 'One line of code at a time.'],
@@ -70,10 +80,7 @@ let scrollPosition = 0
 let previousScroll = 0
 let scrollEnergy = 0
 let size = 440
-let accent = '#2949a4'
 let ink = '#313136'
-let paper = '#fff'
-let line = '#e0e0e5'
 let isVisible = true
 const clamp = (value: number, min = 0, max = 1) => Math.max(min, Math.min(max, value))
 
@@ -97,6 +104,7 @@ function measure() {
   if (props.inlineScene && layer.value) {
     dirty = false
     mobile = innerWidth < 860
+    stageOpacity.value = 1
     const rect = layer.value.getBoundingClientRect()
     size = rect.width
     isVisible = mobile && size > 0 && rect.bottom > 64 && rect.top < innerHeight
@@ -131,6 +139,7 @@ function measure() {
     shot = { from: index, to: index, mix: 0 }
   }
   inHero.value = shot.from === 0 && shot.to === 0
+  stageOpacity.value = shot.from !== shot.to ? Math.max(0, 1 - Math.sin(Math.PI * shot.mix)) : 1
   const closingSection = shots[shots.length - 1].section
   const closingCard = closingSection.querySelector<HTMLElement>('.contact-letter')
   const closingCardRect = closingCard?.getBoundingClientRect()
@@ -178,98 +187,12 @@ function measure() {
 function measureCanvas() {
   if (!root) return
   const styles = getComputedStyle(root)
-  accent = styles.getPropertyValue('--vp-c-brand-1').trim() || accent
   ink = styles.getPropertyValue('--vp-c-text-1').trim() || ink
-  paper = styles.getPropertyValue('--vp-c-bg').trim() || paper
-  line = styles.getPropertyValue('--vp-c-divider').trim() || line
   const pixels = Math.round(Math.max(150, size) * Math.min(devicePixelRatio || 1, 2))
   if (canvas.value && canvas.value.width !== pixels) {
     canvas.value.width = pixels
     canvas.value.height = Math.round(pixels * PAPER_STAGE_HEIGHT / 600)
   }
-}
-
-function path(points: number[][], close = false) {
-  if (!context) return
-  context.beginPath()
-  points.forEach(([x, y], i) => i ? context!.lineTo(x, y) : context!.moveTo(x, y))
-  if (close) context.closePath()
-}
-
-function paperCard(x: number, y: number, width: number, height: number, angle: number, kind: JourneyScene, alpha: number) {
-  const ctx = context!
-  ctx.save()
-  ctx.globalAlpha = alpha
-  ctx.translate(x, y)
-  ctx.rotate(angle)
-  ctx.fillStyle = paper
-  ctx.strokeStyle = line
-  ctx.lineWidth = 1
-  ctx.fillRect(0, 0, width, height)
-  ctx.strokeRect(0, 0, width, height)
-  ctx.strokeStyle = accent
-  ctx.fillStyle = accent
-  if (kind === 'code') {
-    ctx.globalAlpha = alpha * .55
-    for (let i = 0; i < 4; i++) {
-      ctx.fillRect(14 + (i % 2) * 9, 22 + i * 13, (width - 38) * (i % 2 ? .7 : 1), 2)
-    }
-    ctx.beginPath(); ctx.arc(14, 11, 2, 0, Math.PI * 2); ctx.fill()
-  } else if (kind === 'photo') {
-    ctx.globalAlpha = alpha * .28
-    ctx.fillRect(10, 10, width - 20, height - 28)
-    ctx.globalAlpha = alpha * .7
-    path([[10, height - 18], [width * .4, height * .35], [width * .62, height * .58], [width * .8, height * .3], [width - 10, height - 18]])
-    ctx.stroke(); ctx.beginPath(); ctx.arc(width * .7, 25, 7, 0, Math.PI * 2); ctx.stroke()
-  } else if (kind === 'chat') {
-    ctx.globalAlpha = alpha * .6
-    for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(width / 2 - 17 + i * 17, height / 2, 3, 0, Math.PI * 2); ctx.fill() }
-  } else {
-    ctx.globalAlpha = alpha * .45
-    path([[14, height - 14], [width * .45, 15], [width - 14, height - 14]])
-    ctx.stroke()
-  }
-  ctx.restore()
-}
-
-function drawSet(scene: JourneyScene, opacity: number, scatter: number, tick: number) {
-  if (opacity <= 0) return
-  const ctx = context!
-  const drift = props.motion ? Math.sin(tick * .55) * 5 : 0
-  if (scene !== 'intro') {
-  paperCard(65 - scatter * 70, 160 + drift - scatter * 35, 123, 91, scatter * -.18, scene, opacity * .82)
-  paperCard(423 + scatter * 50, 302 - drift + scatter * 30, 104, 82, scatter * .18, scene, opacity * .68)
-  }
-  ctx.save()
-  ctx.globalAlpha = opacity * .4
-  ctx.strokeStyle = accent
-  ctx.fillStyle = accent
-  ctx.lineWidth = 1.25
-  if (scene === 'intro') {
-    // The hero gallery mat supplies its own precision framing; keep intro clean.
-  } else if (scene === 'photo') {
-    path([[174, 120], [174, 98], [199, 98]]); ctx.stroke()
-    path([[401, 98], [426, 98], [426, 120]]); ctx.stroke()
-    path([[174, 374], [174, 398], [199, 398]]); ctx.stroke()
-    path([[401, 398], [426, 398], [426, 374]]); ctx.stroke()
-  } else if (scene === 'badminton') {
-    const swing = props.motion ? Math.sin(tick * 1.8 + scrollPosition / 160) : 0
-    ctx.translate(420 + swing * 65, 125 - Math.cos(swing) * 35)
-    ctx.rotate(swing * .7 + .4)
-    path([[-13, -23], [-5, 4], [5, 4], [13, -23], [-13, -23]]); ctx.stroke()
-    path([[-4, -22], [-2, 4], [2, 4], [4, -22]]); ctx.stroke()
-    ctx.beginPath(); ctx.arc(0, 6, 5, 0, Math.PI); ctx.stroke()
-  } else if (scene === 'walk') {
-    ctx.setLineDash([3, 9]); ctx.lineDashOffset = props.motion ? -scrollPosition / 7 : 0
-    ctx.beginPath(); ctx.moveTo(90, 478); ctx.bezierCurveTo(210, 415, 381, 544, 529, 435); ctx.stroke()
-  } else if (scene === 'code') {
-    ctx.font = '22px monospace'; ctx.fillText('{ }', 438, 156)
-    path([[106, 325], [121, 336], [106, 347]]); ctx.stroke()
-  } else {
-    ctx.beginPath(); ctx.arc(439, 126, 17, 0, Math.PI * 1.8); ctx.stroke()
-    path([[443, 142], [439, 153], [455, 145]]); ctx.stroke()
-  }
-  ctx.restore()
 }
 
 // The fallback is an atlas too: frame selection, mirroring, pointer movement,
@@ -347,7 +270,7 @@ function paint(timestamp: number) {
   if (!isVisible || (!props.inlineScene && !shots.length)) return
   if (timestamp - lastPaint < 32 && props.motion) { raf = requestAnimationFrame(paint); return }
   lastPaint = timestamp
-  const blend = props.inlineScene ? { from: props.inlineScene, to: props.inlineScene, mix: 0, scatter: 0 } : { from: shots[shot.from].scene, to: shots[shot.to].scene, mix: shot.mix, scatter: Math.sin(Math.PI * shot.mix) }
+  const blend = props.inlineScene ? { from: props.inlineScene, to: props.inlineScene, mix: 0 } : { from: shots[shot.from].scene, to: shots[shot.to].scene, mix: shot.mix }
   const scene = blend.mix >= .5 ? blend.to : blend.from
   current.value = scene
   void ensure(blend.from); void ensure(blend.to)
@@ -359,26 +282,14 @@ function paint(timestamp: number) {
   ctx.setTransform(canvas.value.width / 600, 0, 0, canvas.value.height / PAPER_STAGE_HEIGHT, 0, 0)
   ctx.clearRect(0, 0, 600, PAPER_STAGE_HEIGHT)
   ctx.save()
-  // A quiet continuous contour connects all five sets; camera drift responds
-  // to scrolling without changing the browser's native scroll behaviour.
+  // Camera drift responds to scrolling without changing native scroll behaviour.
   ctx.translate(300, 280)
   const camera = props.motion ? clamp(scrollEnergy / 900, -.018, .018) : 0
   ctx.rotate(camera)
   ctx.translate(-300, -280)
   scrollEnergy *= .84
-  const contourAlpha = blend.from === 'intro' && blend.to === 'intro' ? 0 : blend.from === 'intro' ? blend.mix : blend.to === 'intro' ? 1 - blend.mix : 1
-  if (contourAlpha > 0.001) {
-    ctx.globalAlpha = contourAlpha
-    ctx.strokeStyle = line; ctx.lineWidth = 1
-    ctx.beginPath(); ctx.moveTo(93, 416); ctx.bezierCurveTo(6, 165, 422, 7, 512, 206); ctx.bezierCurveTo(604, 403, 130, 584, 82, 365); ctx.stroke()
-    ctx.globalAlpha = 1
-  }
   ctx.fillStyle = ink; ctx.globalAlpha = .055
   ctx.beginPath(); ctx.ellipse(300, PAPER_BASELINE + 3, 122, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1
-  if (props.motion) {
-    drawSet(blend.from, blend.from === blend.to ? 1 : 1 - blend.mix, blend.scatter, tick)
-    if (blend.to !== blend.from) drawSet(blend.to, blend.mix, blend.scatter, tick)
-  } else drawSet(scene, 1, 0, 0)
   drawActor(blend.from, blend.to, blend.mix, tick, mouse)
   ctx.restore()
   if (props.motion) raf = requestAnimationFrame(paint)
@@ -442,6 +353,11 @@ onUnmounted(() => {
 <template>
   <div ref="layer" class="paper-journey" :class="{ 'is-mounted': mounted, 'is-hero': inHero && !inlineScene, 'is-inline': inlineScene }" :data-scene="current" :data-motion="motion ? 'playing' : 'paused'" aria-hidden="true">
     <div ref="stage" class="paper-stage">
+      <div v-if="inlineScene || !inHero" class="stage-gallery-mat" :style="inlineScene ? undefined : { opacity: stageOpacity }">
+        <span class="stage-corner tl"></span><span class="stage-corner tr"></span><span class="stage-corner bl"></span><span class="stage-corner br"></span>
+        <div class="stage-meta-top"><span>PLATE {{ plateNumber }}</span><span>{{ plateLabels[current] }}</span></div>
+        <span class="stage-watermark source-han-serif">{{ plateNumber }}</span>
+      </div>
       <canvas ref="canvas" class="paper-canvas"></canvas>
     </div>
     <div ref="caption" class="paper-caption">
@@ -457,7 +373,18 @@ onUnmounted(() => {
 .paper-journey { position: fixed; inset: 0 auto auto 0; width: 0; height: 0; z-index: 21; pointer-events: none; opacity: 0; }
 .paper-journey.is-mounted { opacity: 1; }
 .paper-stage { position: absolute; top: 0; left: 0; will-change: transform; }
-.paper-canvas { position: relative; width: 100%; height: 100%; display: block; }
+.stage-gallery-mat { position: absolute; inset: 19.5% 8% 4.8% 8%; z-index: 0; border: 1px solid color-mix(in srgb, var(--vp-c-divider) 90%, transparent); border-radius: 0; background: radial-gradient(70% 62% at 50% 44%, color-mix(in srgb, var(--vp-c-brand-1) 7%, var(--vp-c-bg)) 0%, color-mix(in srgb, var(--vp-c-bg-soft) 74%, var(--vp-c-bg)) 68%, var(--vp-c-bg) 100%); pointer-events: none; }
+.paper-journey[data-scene="chat"]:not(.is-inline) .stage-gallery-mat { top: 25%; }
+.stage-gallery-mat::before { content: ''; position: absolute; inset: 10px; border: 1px solid color-mix(in srgb, var(--vp-c-divider) 50%, transparent); background-image: radial-gradient(color-mix(in srgb, var(--vp-c-brand-1) 16%, transparent) 1px, transparent 1px); background-size: 24px 24px; background-position: center; opacity: .45; pointer-events: none; }
+.stage-corner { position: absolute; width: 10px; height: 10px; border: 0 solid color-mix(in srgb, var(--vp-c-brand-1) 55%, var(--vp-c-divider)); }
+.stage-corner.tl { top: -1px; left: -1px; border-top-width: 1.5px; border-left-width: 1.5px; }
+.stage-corner.tr { top: -1px; right: -1px; border-top-width: 1.5px; border-right-width: 1.5px; }
+.stage-corner.bl { bottom: -1px; left: -1px; border-bottom-width: 1.5px; border-left-width: 1.5px; }
+.stage-corner.br { bottom: -1px; right: -1px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+.stage-meta-top { position: absolute; top: 20px; left: 22px; right: 22px; display: flex; justify-content: space-between; font: 9.5px/1 var(--vp-font-family-mono); letter-spacing: .14em; color: var(--vp-c-text-3); }
+.stage-watermark { position: absolute; top: 34px; left: 20px; font-size: clamp(84px, 10vw, 136px); line-height: .95; font-weight: 900; color: transparent; -webkit-text-stroke: 1px color-mix(in srgb, var(--vp-c-brand-1) 18%, var(--vp-c-divider)); opacity: .55; pointer-events: none; user-select: none; }
+:global(.dark) .stage-watermark { -webkit-text-stroke-color: color-mix(in srgb, var(--vp-c-brand-1) 28%, var(--vp-c-divider)); opacity: .75; }
+.paper-canvas { position: relative; z-index: 1; width: 100%; height: 100%; display: block; }
 .paper-caption { position: absolute; top: 0; left: 0; text-align: center; color: var(--vp-c-text-2); will-change: transform; }
 .paper-scene-index { display: flex; gap: 9px; align-items: center; justify-content: center; font: 9px var(--vp-font-family-mono); letter-spacing: .08em; color: var(--vp-c-brand-1); }
 .paper-scene-line { width: 45px; height: 1px; background: currentColor; opacity: .4; }
@@ -469,6 +396,9 @@ onUnmounted(() => {
   .paper-journey.is-inline { display: block; position: relative; inset: auto; width: 100%; height: auto; z-index: auto; }
   .is-inline .paper-stage { position: relative; width: 100%; aspect-ratio: 600 / 780; will-change: auto; }
   .is-inline .paper-caption { position: relative; width: 100%; margin-top: -5%; will-change: auto; }
+  .is-inline .stage-gallery-mat { inset: 14% 5% 6% 5%; }
+  .is-inline .stage-watermark { font-size: clamp(72px, 22vw, 112px); top: 28px; left: 16px; }
+  .is-inline .stage-meta-top { top: 16px; left: 16px; right: 16px; }
 }
 @media (max-width: 380px) { .paper-scroll-hint { margin-top: 14px; } }
 </style>
