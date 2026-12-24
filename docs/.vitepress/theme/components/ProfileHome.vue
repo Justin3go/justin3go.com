@@ -13,10 +13,8 @@ const en = computed(() => props.locale === 'en')
 const page = ref<HTMLElement>()
 const reduced = ref(false)
 const motion = computed(() => !reduced.value)
-const active = ref('projects')
 let media: MediaQueryList | undefined
 let revealObserver: IntersectionObserver | undefined
-let frame = 0
 let hashFrame = 0
 
 const copy = computed(() => en.value ? {
@@ -25,7 +23,6 @@ const copy = computed(() => en.value ? {
   intro: 'Write code. Collect moments.',
   detail: 'Independent projects, photography, and badminton. Turning curiosity into things I make, and ordinary days into moments I keep.',
   work: 'Explore my work', blog: 'Read the blog',
-  nav: ['Work', 'About', 'Journey', 'Contact'],
   workTitle: 'Made to be used.', workIntro: 'Small ideas, real products. A selection of the tools and experiments I keep building.',
   aboutTitle: 'More than a screen.',
   about: 'My background is in software engineering. What keeps me going is turning a real problem into something useful, then making it a little better.',
@@ -35,7 +32,7 @@ const copy = computed(() => en.value ? {
   journeyTitle: 'Still on the way.', journeyIntro: 'From learning to build, to building things that matter to me.',
   future: '2101: hopefully still here. 3001: still figuring things out.',
   contactTitle: 'Let’s make a connection.', contactIntro: 'An idea, a question, or a simple hello — my inbox is open. A little context is always welcome.',
-  motto: 'Execution wins. Persistence compounds.', journal: 'Read blog',
+  motto: 'Execution wins. Persistence compounds.',
   photography: 'PHOTOGRAPHY', badminton: 'BADMINTON', top: 'Back to top', social: ['WeChat', 'X / Twitter', 'GitHub', 'Juejin', 'WeChat articles']
 } : {
   hello: 'Hi，我是 Justin3go。', role: '独立产品创造者 · 中国北京',
@@ -43,7 +40,6 @@ const copy = computed(() => en.value ? {
   intro: '写代码，也收集生活的碎片。',
   detail: '独立开发、摄影、羽毛球。把好奇心做成作品，把普通的一天认真收藏。',
   work: '看看我的作品', blog: '阅读博客',
-  nav: ['作品', '关于', '经历', '联系'],
   workTitle: '做些真正用得上的东西。', workIntro: '从一个小念头开始，做成可以打开、可以使用的产品。这里是我的一些实践。',
   aboutTitle: '屏幕之外，也有热爱。',
   about: '我的职业背景是软件工程。比起罗列使用过的框架，我更在意有没有解决真实问题，把产品做出来，再一点点打磨好。',
@@ -53,23 +49,11 @@ const copy = computed(() => en.value ? {
   journeyTitle: '一路走来，继续向前。', journeyIntro: '从学习如何写代码，到慢慢找到自己想创造的东西。',
   future: '2101，希望我还活着；3001，千年修为，我还在修炼。',
   contactTitle: '聊聊你的想法。', contactIntro: '关于产品、技术，或者打个招呼。如果你从博客而来，记得简单介绍一下来意。',
-  motto: '赢在执行力，贵在坚持。', journal: '阅读博客',
+  motto: '赢在执行力，贵在坚持。',
   photography: 'PHOTOGRAPHY / 摄影', badminton: 'BADMINTON / 羽毛球', top: '回到顶部', social: ['微信', 'X / 推特', 'GitHub', '掘金', '公众号']
 })
-const sections = ['projects', 'about', 'journey', 'contact']
 const socialUrls = ['https://oss.justin3go.com/weixin.jpg', 'https://x.com/Justin1024go', 'https://github.com/Justin3go', 'https://juejin.cn/user/220366354020749/posts', 'https://oss.justin3go.com/wxgzh.jpg']
 
-function readScroll() {
-  frame = 0
-  if (!page.value) return
-  let current = sections[0]
-  for (const id of sections) {
-    const section = page.value.querySelector(`#${id}`)
-    if (section && section.getBoundingClientRect().top < innerHeight * .45) current = id
-  }
-  active.value = current
-}
-function scroll() { if (!frame) frame = requestAnimationFrame(readScroll) }
 function jumpTo(event: MouseEvent, id: string) {
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return
   event.preventDefault()
@@ -81,8 +65,8 @@ function jumpTo(event: MouseEvent, id: string) {
 function alignHash() {
   cancelAnimationFrame(hashFrame)
   // VitePress uses its blog offset in a capture-phase handler and schedules
-  // hash scrolling for the next frame. Align this page's deeper sticky stack
-  // after that initial pass, including direct links and browser Back/Forward.
+  // hash scrolling for the next frame. Re-align with this page's chapter
+  // scroll offset after that initial pass, including direct links and history navigation.
   hashFrame = requestAnimationFrame(() => {
     hashFrame = requestAnimationFrame(() => {
       let id = ''
@@ -97,9 +81,6 @@ onMounted(() => {
   media = matchMedia('(prefers-reduced-motion: reduce)')
   mediaChanged()
   media.addEventListener('change', mediaChanged)
-  readScroll()
-  addEventListener('scroll', scroll, { passive: true })
-  addEventListener('resize', scroll)
   addEventListener('hashchange', alignHash)
   addEventListener('popstate', alignHash)
   alignHash()
@@ -114,10 +95,7 @@ onMounted(() => {
   page.value?.querySelectorAll('[data-reveal], .profile-project-card, .profile-timeline li').forEach(el => revealObserver?.observe(el))
 })
 onUnmounted(() => {
-  cancelAnimationFrame(frame)
   cancelAnimationFrame(hashFrame)
-  removeEventListener('scroll', scroll)
-  removeEventListener('resize', scroll)
   removeEventListener('hashchange', alignHash)
   removeEventListener('popstate', alignHash)
   media?.removeEventListener('change', mediaChanged)
@@ -153,12 +131,6 @@ onUnmounted(() => {
         <span class="scroll-cue-arrow" aria-hidden="true">↓</span>
       </a>
     </section>
-
-    <nav class="section-nav" :aria-label="en ? 'On this page' : '页面章节'">
-      <span class="chapter-caption" aria-hidden="true"><span class="chapter-cut"></span>{{ en ? 'SCENE SELECT' : '故事分镜' }}</span>
-      <div class="section-links vp-raw"><a v-for="(id, i) in sections" :key="id" :href="`#${id}`" :aria-current="active === id ? 'location' : undefined" @click="jumpTo($event, id)"><span class="nav-number">0{{ i + 1 }}</span>{{ copy.nav[i] }}</a></div>
-      <a class="journal-link" :href="withBase(en ? '/en/blog' : '/blog')">{{ copy.journal }} <span aria-hidden="true">↗</span></a>
-    </nav>
 
     <section id="projects" class="home-section story-spread art-left projects-section" data-paper-section="code" aria-labelledby="projects-title">
       <div class="scene-visual" aria-hidden="true"><div class="scene-anchor" data-paper-anchor><PaperJourney inline-scene="code" :motion="motion" :locale="locale" /></div></div>
@@ -238,7 +210,8 @@ onUnmounted(() => {
   --paper-ink: var(--vp-c-text-1);
   --scene-size: min(560px, calc((100vw - 176px) / 2));
   --chapter-padding: 230px;
-  --chapter-scroll-offset: calc(max(144px, calc(50vh - var(--scene-size) / 2 + 15px)) - var(--chapter-padding));
+  --chapter-top: max(96px, calc(50vh - var(--scene-size) / 2 + 15px));
+  --chapter-scroll-offset: calc(var(--chapter-top) - var(--chapter-padding));
   width: min(calc(var(--vp-layout-max-width) - 64px), calc(100% - 64px)); margin: 0 auto; color: var(--paper-ink); scroll-margin-top: var(--vp-nav-height);
 }
 .profile-home *, .profile-home *::before, .profile-home *::after { box-sizing: border-box; }
@@ -280,24 +253,10 @@ onUnmounted(() => {
 .hero-scroll-cue:hover { color: var(--home-accent); opacity: 1; }
 .scroll-cue-arrow { display: inline-block; font-size: 12px; animation: hero-scroll-float 2.2s ease-in-out infinite; }
 @keyframes hero-scroll-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
-.section-nav { position: sticky; top: var(--vp-nav-height); z-index: 20; display: grid; grid-template-columns: 1fr auto 1fr; gap: 24px; align-items: center; min-height: 60px; padding-block: 6px; isolation: isolate; }
-/* Extend the opaque navigation surface without widening its content or scroll area. */
-.section-nav::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--vp-c-bg); border-bottom: 1px solid var(--vp-c-divider); box-shadow: 0 0 0 100vmax var(--vp-c-bg); clip-path: inset(0 -100vmax); pointer-events: none; }
-.chapter-caption { display: flex; align-items: center; gap: 10px; color: var(--vp-c-text-3); font: 10px var(--vp-font-family-mono); letter-spacing: .12em; }
-.chapter-cut { width: 14px; height: 1px; background: var(--home-accent); border: 0; transform: none; }
-.section-links { display: flex; align-items: center; gap: 12px; }
-.section-links a { position: relative; display: flex; align-items: center; gap: 8px; padding: 8px 14px; border: 0; border-radius: 0; background: transparent; font-size: 12.5px; color: var(--vp-c-text-2); white-space: nowrap; transition: color .2s ease; }
-.section-links a::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: 0; height: 1.5px; background: var(--home-accent); transform: scaleX(0); transform-origin: center; transition: transform .25s cubic-bezier(.22,1,.36,1); }
-.section-links a:hover { color: var(--vp-c-text-1); background: transparent; }
-.section-links a[aria-current] { color: var(--home-accent); font-weight: 550; background: transparent; border: 0; }
-.section-links a[aria-current]::after { transform: scaleX(1); }
-.nav-number { font: 10px var(--vp-font-family-mono); font-variant-numeric: tabular-nums; opacity: .6; }
-.section-links a[aria-current] .nav-number { opacity: 1; }
-.journal-link { justify-self: end; display: flex; align-items: center; gap: 7px; font-size: 11px; color: var(--vp-c-text-2); padding: 10px 0 10px 10px; white-space: nowrap; }.journal-link:hover { color: var(--home-accent); }.journal-link span { font-size: 12px; }
 .home-section { position: relative; padding: var(--chapter-padding) 0; scroll-margin-top: var(--chapter-scroll-offset); }
-.home-section + .home-section::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: var(--vp-c-divider); transform: none; opacity: .7; }
+.home-section::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: var(--vp-c-divider); opacity: .7; }
 .story-spread { display: grid; grid-template-columns: minmax(0, var(--scene-size)) minmax(0, 1fr); gap: 32px; min-height: 880px; align-items: start; }
-.scene-visual { position: sticky; top: max(144px, calc(50vh - var(--scene-size) / 2 + 15px)); align-self: start; height: calc(var(--scene-size) * 1.3 + 76px); }
+.scene-visual { position: sticky; top: var(--chapter-top); align-self: start; height: calc(var(--scene-size) * 1.3 + 76px); }
 .art-left .scene-visual { grid-column: 1; grid-row: 1; }.art-left .spread-copy { grid-column: 2; grid-row: 1; }
 .art-right { grid-template-columns: minmax(0, 1fr) minmax(0, var(--scene-size)); }
 .art-right .scene-visual { grid-column: 2; grid-row: 1; }.art-right .spread-copy { grid-column: 1; grid-row: 1; }
@@ -355,10 +314,9 @@ onUnmounted(() => {
 }
 @media (max-width: 859px) {
   .profile-home { width: calc(100% - 40px); --scene-size: min(440px, calc(100vw - 40px)); }.home-hero { display: flex; flex-direction: column; align-items: stretch; padding: 34px 0 36px; gap: 0; min-height: 0; }.hero-copy { padding-left: 0; }.identity { margin-bottom: 26px; }.hero-kicker { font-size: 9.5px; gap: 10px; margin-bottom: 17px !important; }.hero-kicker::before { width: 18px; }.hero-copy h1 { font-size: clamp(44px, 10vw, 68px); }.is-english .hero-copy h1 { font-size: clamp(38px, 8.7vw, 58px); }.hero-statement { margin-top: 24px; padding-left: 14px; }.hero-copy .hero-intro { font-size: 16px; }.hero-copy .hero-detail { max-width: 430px; font-size: 13.5px; line-height: 1.8; }.hero-links { margin-top: 26px; gap: 14px; }.hero-art { margin: 28px auto 72px; flex-shrink: 0; }.hero-scroll-cue { position: static; transform: none; align-self: center; margin-top: 8px; font-size: 10px; }
-  .section-nav { min-height: 53px; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }.chapter-caption { display: none; }.section-links { gap: 4px; justify-content: space-between; }.section-links a { font-size: 11px; padding: 7px 8px; gap: 5px; }.section-links a::after { left: 8px; right: 8px; }.nav-number { display: none; }.journal-link { font-size: 10px; gap: 5px; }
-  .story-spread { display: flex; flex-direction: column; min-height: 0; gap: 0; }.story-spread > .spread-copy { width: 100%; }.scene-visual { display: block; position: relative; top: auto; order: 1; width: 100%; height: auto; margin-top: 28px; }.scene-visual .scene-anchor { width: min(100%, 440px); height: auto; margin-inline: auto; }.home-section { padding: 66px 0; scroll-margin-top: 132px; }.anchor-alias { scroll-margin-top: 132px; }.profile-home h2 { font-size: 28px; }.section-heading { margin-bottom: 27px; }.section-description { font-size: 14px; margin-top: 18px !important; max-width: 600px; }.profile-home .eyebrow { font-size: 9px; margin-bottom: 15px; }.life-card { height: auto; max-width: 560px; padding: 14px 17px 22px; margin: 0 auto; }.life-card h3 { font-size: 23px; }.landscape-print { flex: none; margin-bottom: 19px; }.wire-frame-stage { flex: none; aspect-ratio: 560 / 260; }.margin-note { margin-top: 26px !important; }.play-section .spread-copy { padding-top: 0; }.court-note { padding: 24px 22px; margin-top: 30px; }.contact-section { padding-right: 0; padding-bottom: 66px; min-height: 0; }.contact-section .scene-visual { height: auto; }.contact-letter { min-height: 0; height: auto; padding: 26px 22px 24px; }.letter-signature { margin-top: 30px !important; padding-top: 0; }.contact-section h2 { font-size: 28px; }.email-link { font-size: clamp(21px, 6.5vw, 34px); gap: 12px; }.home-footer { font-size: 9px; }.footer-dot { padding: 0 3px; }
+  .story-spread { display: flex; flex-direction: column; min-height: 0; gap: 0; }.story-spread > .spread-copy { width: 100%; }.scene-visual { display: block; position: relative; top: auto; order: 1; width: 100%; height: auto; margin-top: 28px; }.scene-visual .scene-anchor { width: min(100%, 440px); height: auto; margin-inline: auto; }.home-section { padding: 66px 0; scroll-margin-top: var(--vp-nav-height); }.anchor-alias { scroll-margin-top: var(--vp-nav-height); }.profile-home h2 { font-size: 28px; }.section-heading { margin-bottom: 27px; }.section-description { font-size: 14px; margin-top: 18px !important; max-width: 600px; }.profile-home .eyebrow { font-size: 9px; margin-bottom: 15px; }.life-card { height: auto; max-width: 560px; padding: 14px 17px 22px; margin: 0 auto; }.life-card h3 { font-size: 23px; }.landscape-print { flex: none; margin-bottom: 19px; }.wire-frame-stage { flex: none; aspect-ratio: 560 / 260; }.margin-note { margin-top: 26px !important; }.play-section .spread-copy { padding-top: 0; }.court-note { padding: 24px 22px; margin-top: 30px; }.contact-section { padding-right: 0; padding-bottom: 66px; min-height: 0; }.contact-section .scene-visual { height: auto; }.contact-letter { min-height: 0; height: auto; padding: 26px 22px 24px; }.letter-signature { margin-top: 30px !important; padding-top: 0; }.contact-section h2 { font-size: 28px; }.email-link { font-size: clamp(21px, 6.5vw, 34px); gap: 12px; }.home-footer { font-size: 9px; }.footer-dot { padding: 0 3px; }
 }
-@media (max-width: 380px) { .section-links { gap: 2px; }.section-links a { padding-inline: 6px; }.section-links a::after { left: 6px; right: 6px; }.journal-link { font-size: 9px; white-space: nowrap; }.hero-copy h1 { font-size: 40px; }.is-english .hero-copy h1 { font-size: 34px; }.hero-kicker { font-size: 8.5px; letter-spacing: .06em; }.hero-copy .hero-intro { font-size: 14px; }.primary-link { padding: 10px 18px; font-size: 12.5px; }.text-link { padding: 10px 16px; font-size: 12.5px; }.hero-links { gap: 10px; }.hero-links a { white-space: nowrap; }.contact-letter { padding-inline: 16px; }.email-link { font-size: 21px; } }
+@media (max-width: 380px) { .hero-copy h1 { font-size: 40px; }.is-english .hero-copy h1 { font-size: 34px; }.hero-kicker { font-size: 8.5px; letter-spacing: .06em; }.hero-copy .hero-intro { font-size: 14px; }.primary-link { padding: 10px 18px; font-size: 12.5px; }.text-link { padding: 10px 16px; font-size: 12.5px; }.hero-links { gap: 10px; }.hero-links a { white-space: nowrap; }.contact-letter { padding-inline: 16px; }.email-link { font-size: 21px; } }
 @media (prefers-reduced-motion: reduce) { .profile-home :deep(*), .profile-home :deep(*::before), .profile-home :deep(*::after) { animation: none !important; transition: none !important; } }
 </style>
 <style>

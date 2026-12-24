@@ -124,10 +124,16 @@ function measure() {
   // Every chapter uses the hero's actual width. There is no miniature dock.
   size = heroRect.width
   const stageHeight = size * PAPER_STAGE_HEIGHT / 600
-  const restingY = Math.max(144, (innerHeight - stageHeight - 70) / 2)
+  const matTopOffset = stageHeight * STAGE_MAT_TOP_RATIO
+  const captionBottomOffset = size * (PAPER_BASELINE + 30) / 600 + 64
+  const visualCenterOffset = (matTopOffset + captionBottomOffset) / 2
+  const minMatTop = 88
+  // Center the framed plate + caption within the viewport below the 64px top nav,
+  // while keeping at least 24px breathing room below the navbar for headroom.
+  const restingY = Math.max(minMatTop - matTopOffset, (innerHeight + 64) / 2 - visualCenterOffset)
   // The tall illustration needs room to render, but its height must not delay
   // the story's scroll stops. Keep the cadence of the original square stage.
-  const timingY = Math.max(144, (innerHeight - size) / 2 + 15)
+  const timingY = Math.max(96, (innerHeight - size) / 2 + 15)
   const maxScroll = Math.max(1, document.documentElement.scrollHeight - innerHeight)
   const stops = shots.map(({ section }, index) => index === 0 ? 0 :
     section.getBoundingClientRect().top + scrollPosition + parseFloat(getComputedStyle(section).paddingTop) - timingY)
@@ -158,17 +164,16 @@ function measure() {
     let y = mobile ? heroRect.top : index === 0 ? heroRect.top - size * .225 : restingY
     // Tall cutouts keep their area on short screens and scroll with the chapter,
     // rather than remaining fixed with their feet permanently below the viewport.
-    if (!mobile && index > 0 && stageHeight + 214 > innerHeight) {
+    if (!mobile && index > 0 && captionBottomOffset - matTopOffset + minMatTop + 16 > innerHeight) {
       const section = shots[index].section
-      y = Math.min(restingY, section.getBoundingClientRect().top + parseFloat(getComputedStyle(section).paddingTop))
+      y = Math.min(restingY, section.getBoundingClientRect().top + parseFloat(getComputedStyle(section).paddingTop) - matTopOffset)
     }
     if (!mobile && shots[index].scene === 'photo' && photoCardRect) {
       // Lock PLATE 03 vertically to the photography card while it is in the reading band.
       const matHeight = stageHeight * (1 - STAGE_MAT_TOP_RATIO - STAGE_MAT_BOTTOM_RATIO)
-      const minMatTop = 140
       const maxMatTop = Math.max(minMatTop, innerHeight - matHeight - 82)
       const alignedMatTop = clamp(photoCardRect.top, minMatTop, maxMatTop)
-      y = alignedMatTop - stageHeight * STAGE_MAT_TOP_RATIO
+      y = alignedMatTop - matTopOffset
     }
     if (!mobile && index === shots.length - 1 && closingCardRect) {
       // Align PLATE 06's gallery frame top directly with the contact card top
