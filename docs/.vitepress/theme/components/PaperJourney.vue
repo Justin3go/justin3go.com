@@ -365,7 +365,6 @@ onUnmounted(() => {
       <div class="paper-scene-index"><span>0{{ sceneNumber }}</span><span class="paper-scene-line"></span><span>06</span></div>
       <p class="paper-scene-title">{{ descriptions[current][0] }}</p>
       <p class="paper-scene-detail">{{ descriptions[current][1] }}</p>
-      <span v-if="inHero && !inlineScene" class="paper-scroll-hint">{{ locale === 'en' ? 'SCROLL TO CONTINUE THE STORY' : '向下滚动，故事继续' }} <span>↓</span></span>
     </div>
   </div>
 </template>
@@ -391,7 +390,6 @@ onUnmounted(() => {
 .paper-scene-line { width: 45px; height: 1px; background: currentColor; opacity: .4; }
 .paper-scene-title { margin: 9px 0 0 !important; font-size: 13px; letter-spacing: .035em; line-height: 1.6; color: var(--vp-c-text-1); }
 .paper-scene-detail { margin: 5px 0 0 !important; font-size: 10px; line-height: 1.7; }
-.paper-scroll-hint { display: block; margin-top: 14px; font: 9px var(--vp-font-family-mono); letter-spacing: .07em; opacity: .7; }.paper-scroll-hint span { margin-left: 8px; }
 .paper-journey.is-inline { display: none; }
 @media (max-width: 859px) {
   .paper-journey.is-inline { display: block; position: relative; inset: auto; width: 100%; height: auto; z-index: auto; }
@@ -401,5 +399,4 @@ onUnmounted(() => {
   .is-inline .stage-watermark { font-size: clamp(72px, 22vw, 112px); top: 28px; left: 16px; }
   .is-inline .stage-meta-top { top: 16px; left: 16px; right: 16px; }
 }
-@media (max-width: 380px) { .paper-scroll-hint { margin-top: 14px; } }
 </style>
