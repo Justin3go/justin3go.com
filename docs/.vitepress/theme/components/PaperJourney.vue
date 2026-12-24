@@ -246,11 +246,7 @@ function drawSet(scene: JourneyScene, opacity: number, scatter: number, tick: nu
   ctx.fillStyle = accent
   ctx.lineWidth = 1.25
   if (scene === 'intro') {
-    for (const [x, y] of [[139, 159], [439, 260]]) {
-      path([[x - 9, y], [x + 9, y]]); ctx.stroke()
-      path([[x, y - 9], [x, y + 9]]); ctx.stroke()
-    }
-    path([[432, 115], [440, 103], [453, 109]]); ctx.stroke()
+    // The hero gallery mat supplies its own precision framing; keep intro clean.
   } else if (scene === 'photo') {
     path([[174, 120], [174, 98], [199, 98]]); ctx.stroke()
     path([[401, 98], [426, 98], [426, 120]]); ctx.stroke()
@@ -370,8 +366,13 @@ function paint(timestamp: number) {
   ctx.rotate(camera)
   ctx.translate(-300, -280)
   scrollEnergy *= .84
-  ctx.strokeStyle = line; ctx.lineWidth = 1
-  ctx.beginPath(); ctx.moveTo(93, 416); ctx.bezierCurveTo(6, 165, 422, 7, 512, 206); ctx.bezierCurveTo(604, 403, 130, 584, 82, 365); ctx.stroke()
+  const contourAlpha = blend.from === 'intro' && blend.to === 'intro' ? 0 : blend.from === 'intro' ? blend.mix : blend.to === 'intro' ? 1 - blend.mix : 1
+  if (contourAlpha > 0.001) {
+    ctx.globalAlpha = contourAlpha
+    ctx.strokeStyle = line; ctx.lineWidth = 1
+    ctx.beginPath(); ctx.moveTo(93, 416); ctx.bezierCurveTo(6, 165, 422, 7, 512, 206); ctx.bezierCurveTo(604, 403, 130, 584, 82, 365); ctx.stroke()
+    ctx.globalAlpha = 1
+  }
   ctx.fillStyle = ink; ctx.globalAlpha = .055
   ctx.beginPath(); ctx.ellipse(300, PAPER_BASELINE + 3, 122, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1
   if (props.motion) {
@@ -462,7 +463,7 @@ onUnmounted(() => {
 .paper-scene-line { width: 45px; height: 1px; background: currentColor; opacity: .4; }
 .paper-scene-title { margin: 9px 0 0 !important; font-size: 13px; letter-spacing: .035em; line-height: 1.6; color: var(--vp-c-text-1); }
 .paper-scene-detail { margin: 5px 0 0 !important; font-size: 10px; line-height: 1.7; }
-.paper-scroll-hint { display: block; margin-top: 23px; font: 9px var(--vp-font-family-mono); letter-spacing: .07em; opacity: .7; }.paper-scroll-hint span { margin-left: 8px; }
+.paper-scroll-hint { display: block; margin-top: 14px; font: 9px var(--vp-font-family-mono); letter-spacing: .07em; opacity: .7; }.paper-scroll-hint span { margin-left: 8px; }
 .paper-journey.is-inline { display: none; }
 @media (max-width: 859px) {
   .paper-journey.is-inline { display: block; position: relative; inset: auto; width: 100%; height: auto; z-index: auto; }
