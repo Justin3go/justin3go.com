@@ -9,7 +9,9 @@ import { PAPER_SKELETON_PATHS } from './paperSkeleton'
 
 type JourneyScene = PaperScene | 'intro'
 const JOURNEY_SCENES: readonly JourneyScene[] = ['intro', ...PAPER_SCENES]
-// Matches .paper-journey[data-scene="chat"] .stage-gallery-mat top inset.
+// Matches .stage-gallery-mat top insets (19.5% default, 25% for seated chat).
+const STAGE_MAT_TOP_RATIO = .195
+const STAGE_MAT_BOTTOM_RATIO = .048
 const CHAT_MAT_TOP_RATIO = .25
 
 const props = withDefaults(defineProps<{ motion: boolean; locale?: 'zh' | 'en'; inlineScene?: PaperScene }>(), { locale: 'zh' })
@@ -142,6 +144,8 @@ function measure() {
     shot = { from: index, to: index, mix: 0 }
   }
   inHero.value = shot.from === 0 && shot.to === 0
+  const photoShot = shots.find(item => item.scene === 'photo')
+  const photoCardRect = photoShot?.section.querySelector<HTMLElement>('.life-card')?.getBoundingClientRect()
   const closingSection = shots[shots.length - 1].section
   const closingCard = closingSection.querySelector<HTMLElement>('.contact-letter')
   const closingCardRect = closingCard?.getBoundingClientRect()
@@ -157,6 +161,14 @@ function measure() {
     if (!mobile && index > 0 && stageHeight + 214 > innerHeight) {
       const section = shots[index].section
       y = Math.min(restingY, section.getBoundingClientRect().top + parseFloat(getComputedStyle(section).paddingTop))
+    }
+    if (!mobile && shots[index].scene === 'photo' && photoCardRect) {
+      // Lock PLATE 03 vertically to the photography card while it is in the reading band.
+      const matHeight = stageHeight * (1 - STAGE_MAT_TOP_RATIO - STAGE_MAT_BOTTOM_RATIO)
+      const minMatTop = 140
+      const maxMatTop = Math.max(minMatTop, innerHeight - matHeight - 82)
+      const alignedMatTop = clamp(photoCardRect.top, minMatTop, maxMatTop)
+      y = alignedMatTop - stageHeight * STAGE_MAT_TOP_RATIO
     }
     if (!mobile && index === shots.length - 1 && closingCardRect) {
       // Align PLATE 06's gallery frame top directly with the contact card top
